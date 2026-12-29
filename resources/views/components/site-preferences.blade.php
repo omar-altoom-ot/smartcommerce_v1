@@ -1,8 +1,8 @@
 <div class="account-preferences" data-account-preferences>
     <label for="site-language">Language</label>
     <select id="site-language" data-language-select>
-        <option value="en">English</option>
-        <option value="ar">العربية</option>
+        <option value="en" @selected(app()->getLocale() === 'en')>English</option>
+        <option value="ar" @selected(app()->getLocale() === 'ar')>Arabic</option>
     </select>
     <label for="site-theme">Appearance</label>
     <select id="site-theme" data-theme-select>

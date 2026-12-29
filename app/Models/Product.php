@@ -22,6 +22,27 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function translations()
+    {
+        return $this->hasMany(ProductTranslation::class);
+    }
+
+    public function localizedValue(string $field, string $locale): ?string
+    {
+        $this->loadMissing('translations');
+        $translations = $this->translations;
+
+        foreach ([$locale, 'en'] as $preferred) {
+            $value = $translations->firstWhere('locale', $preferred)?->{$field};
+            if (filled($value)) {
+                return \App\Support\CatalogText::translate($value, $locale, $field === 'name' ? 'Product #'.$this->id : '');
+            }
+        }
+
+        $value = $this->{$field} ?: $translations->first(fn ($translation) => filled($translation->{$field}))?->{$field};
+        return \App\Support\CatalogText::translate($value, $locale, $field === 'name' ? 'Product #'.$this->id : '');
+    }
+
     public function reviews()
     {
         return $this->hasMany(Review::class);

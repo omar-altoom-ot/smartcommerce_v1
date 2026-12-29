@@ -15,7 +15,7 @@
 <body class="error-body">
     <main class="error-shell">
         <a class="brand" href="{{ url('/') }}">
-            <span class="brand-mark">@include('components.icon', ['name' => 'spark', 'size' => 19])</span>
+            <span class="brand-mark" style="background:var(--cream)">@include('components.brand-logo')</span>
             <span class="brand-text">{{ $store['name'] ?? 'SmartCommerce' }}</span>
         </a>
 

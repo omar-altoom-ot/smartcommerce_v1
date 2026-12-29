@@ -1,5 +1,10 @@
-@php($user = auth()->user())
-<div class="profile-grid">
+@php
+    $user = auth()->user();
+    $isAdminProfile = $role === 'admin';
+    $editingDetails = $isAdminProfile || request('edit') === 'details' || $errors->hasAny(['name', 'email', 'phone', 'location']);
+    $editingPassword = $isAdminProfile || request('edit') === 'password' || $errors->hasAny(['current_password', 'password', 'password_confirmation']);
+@endphp
+<div class="profile-grid {{ !$isAdminProfile ? 'profile-grid--single' : '' }}">
     <section class="panel" aria-labelledby="profile-details-title">
         <div class="panel-head">
             <div>
@@ -9,6 +14,20 @@
             <span class="avatar avatar-lg">{{ $user->displayInitials() }}</span>
         </div>
 
+        @if(!$editingDetails)
+            <dl class="profile-summary">
+                <div><dt>Full name</dt><dd dir="auto">{{ $user->name }}</dd></div>
+                <div><dt>Email address</dt><dd dir="ltr">{{ $user->email }}</dd></div>
+                <div><dt>Phone</dt><dd dir="ltr">{{ $user->phone ?: '—' }}</dd></div>
+                <div><dt>Delivery area</dt><dd dir="auto">{{ $user->location ?: '—' }}</dd></div>
+            </dl>
+            <div class="form-actions">
+                <a class="button button-primary" href="{{ route('profile', ['edit' => 'details']) }}">Edit profile</a>
+                @if(!$editingPassword)
+                    <a class="button button-secondary" href="{{ route('profile', ['edit' => 'password']) }}#profile-password-title">Change password</a>
+                @endif
+            </div>
+        @else
         <form method="post" action="{{ route($role === 'admin' ? 'api.admin.profile.update' : 'profile.update') }}" class="form-stack" novalidate>
             @csrf
             @method('patch')
@@ -41,10 +60,13 @@
 
             <div class="form-actions">
                 <button class="button button-primary" type="submit">Save details</button>
+                @if(!$isAdminProfile)<a class="button button-ghost" href="{{ route('profile') }}">Cancel</a>@endif
             </div>
         </form>
+        @endif
     </section>
 
+    @if($editingPassword)
     <section class="panel" aria-labelledby="profile-password-title">
         <div class="panel-head">
             <div>
@@ -84,8 +106,10 @@
 
             <div class="form-actions">
                 <button class="button button-secondary" type="submit">Update password</button>
+                @if(!$isAdminProfile)<a class="button button-ghost" href="{{ route('profile') }}">Cancel</a>@endif
                 <span class="field-hint">You will stay signed in on this device.</span>
             </div>
         </form>
     </section>
+    @endif
 </div>

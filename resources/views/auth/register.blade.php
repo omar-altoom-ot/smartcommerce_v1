@@ -12,7 +12,7 @@
         <p>Already shopping with us? <a href="{{ route('login') }}">Sign in</a>.</p>
     </header>
 
-    <form method="post" action="{{ route('register') }}" class="form-stack" novalidate>
+    <form method="post" action="{{ route('register') }}" class="form-stack registration-form" novalidate>
         @csrf
 
         <div class="form-field">

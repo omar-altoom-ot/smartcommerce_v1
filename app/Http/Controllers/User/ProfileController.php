@@ -34,7 +34,7 @@ class ProfileController extends Controller
 
         return $request->expectsJson()
             ? response()->json(['message' => 'Profile updated.'])
-            : back()->with('success', 'Profile updated.');
+            : ($request->routeIs('profile.update') ? redirect()->route('profile') : back())->with('success', 'Profile updated.');
     }
 
     public function updatePassword(Request $request)
@@ -57,6 +57,6 @@ class ProfileController extends Controller
 
         return $request->expectsJson()
             ? response()->json(['message' => 'Password changed successfully.'])
-            : back()->with('success', 'Password changed successfully.');
+            : ($request->routeIs('profile.password') ? redirect()->route('profile') : back())->with('success', 'Password changed successfully.');
     }
 }

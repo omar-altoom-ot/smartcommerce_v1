@@ -61,7 +61,7 @@
                     </div>
 
                     <div class="form-actions">
-                        <button class="button button-primary" type="submit">@include('components.icon', ['name' => 'mail', 'size' => 17]) Send message</button>
+                        <button class="button button-primary" type="submit">@include('components.icon', ['name' => 'send', 'size' => 17]) Send message</button>
                         <span class="field-hint">We never share your details.</span>
                     </div>
                 </form>

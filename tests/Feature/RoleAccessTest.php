@@ -60,10 +60,10 @@ class RoleAccessTest extends TestCase
         $this->getJson('/api/admin')->assertOk()->assertJsonPath('orderCount', 0);
         $this->get('/admin/categories')->assertOk()->assertSee(route('api.admin.categories.store'));
         $this->from('/admin/categories')->post('/api/admin/categories', ['name' => 'Bakery'])
-            ->assertRedirect('/admin/categories')->assertSessionHas('success');
+            ->assertOk()->assertJsonPath('message', 'Category added.');
         $this->getJson('/api/admin/categories')->assertOk()->assertJsonPath('categories.0.name', 'Bakery');
         $this->postJson('/api/admin/categories', ['name' => 'Bakery'])->assertUnprocessable();
-        $this->postJson('/api/admin/logout')->assertNoContent();
+        $this->postJson('/api/admin/logout')->assertOk()->assertJsonPath('message', 'Signed out.');
         $this->assertGuest('web');
     }
 
@@ -100,15 +100,15 @@ class RoleAccessTest extends TestCase
         }
 
         $this->get('/admin/orders/'.$order->id)->assertForbidden();
-        $this->patch('/admin/orders/'.$order->id, ['status' => 'preparing'])->assertForbidden();
-        $this->post('/admin/products', ['name' => 'Hijack', 'price' => '1', 'stock' => 1])->assertForbidden();
-        $this->patch('/admin/products/'.$product->id, ['price' => '1', 'stock' => 1, 'is_active' => '1'])->assertForbidden();
-        $this->delete('/admin/products/'.$product->id)->assertForbidden();
-        $this->post('/admin/categories', ['name' => 'Hijack'])->assertForbidden();
-        $this->patch('/admin/categories/'.$category->id, ['name' => 'Hijack'])->assertForbidden();
-        $this->delete('/admin/categories/'.$category->id)->assertForbidden();
-        $this->patch('/admin/settings', ['name' => 'Hijack'])->assertForbidden();
-        $this->post('/admin/logout')->assertForbidden();
+        $this->patchJson('/api/admin/orders/'.$order->id, ['status' => 'preparing'])->assertForbidden();
+        $this->postJson('/api/admin/products', ['name' => 'Hijack', 'price' => '1', 'stock' => 1])->assertForbidden();
+        $this->patchJson('/api/admin/products/'.$product->id, ['price' => '1', 'stock' => 1, 'is_active' => '1'])->assertForbidden();
+        $this->deleteJson('/api/admin/products/'.$product->id)->assertForbidden();
+        $this->postJson('/api/admin/categories', ['name' => 'Hijack'])->assertForbidden();
+        $this->patchJson('/api/admin/categories/'.$category->id, ['name' => 'Hijack'])->assertForbidden();
+        $this->deleteJson('/api/admin/categories/'.$category->id)->assertForbidden();
+        $this->patchJson('/api/admin/settings', ['name' => 'Hijack'])->assertForbidden();
+        $this->postJson('/api/admin/logout')->assertForbidden();
     }
 
     public function test_admins_can_access_admin_routes_and_customer_storefront_routes(): void
@@ -120,9 +120,16 @@ class RoleAccessTest extends TestCase
             $this->get($url)->assertOk();
         }
 
-        foreach (['/', '/browse', '/categories', '/recommendations', '/contact', '/profile', '/dashboard', '/orders', '/wishlist', '/history', '/notifications', '/cart'] as $url) {
+        foreach (['/', '/browse', '/recommendations', '/profile', '/dashboard', '/orders', '/wishlist', '/history', '/notifications'] as $url) {
             $this->get($url)->assertOk();
         }
+        $this->get('/categories')->assertRedirect('/#categories');
+        $this->get('/contact')->assertRedirect(route('admin.support-chat'));
+    }
+
+    public function test_admin_cannot_use_customer_cart(): void
+    {
+        $this->actingAs($this->admin())->get('/cart')->assertForbidden();
     }
 
     public function test_admin_and_customer_cannot_share_each_others_records(): void
@@ -133,8 +140,8 @@ class RoleAccessTest extends TestCase
 
         $this->actingAs($customer)->post('/cart/add', ['product_id' => $product->id, 'quantity' => 1]);
         $cartItem = $customer->cart->items()->firstOrFail();
-        $this->actingAs($admin)->patch('/cart/items/'.$cartItem->id, ['quantity' => 2])->assertNotFound();
-        $this->actingAs($admin)->delete('/cart/remove/'.$cartItem->id)->assertNotFound();
+        $this->actingAs($admin)->patch('/cart/items/'.$cartItem->id, ['quantity' => 2])->assertForbidden();
+        $this->actingAs($admin)->delete('/cart/remove/'.$cartItem->id)->assertForbidden();
 
         $this->actingAs($customer)->post('/wishlist', ['product_id' => $product->id]);
         $wishlist = $customer->wishlistItems()->firstOrFail();
@@ -169,12 +176,12 @@ class RoleAccessTest extends TestCase
         $customer = $this->customer(['email' => 'role.customer2@example.test', 'password' => Hash::make('secret-pass-123')]);
         $admin = $this->admin(['email' => 'role.admin@example.test', 'password' => Hash::make('secret-pass-123')]);
 
-        $this->post('/admin/login', ['email' => $customer->email, 'password' => 'secret-pass-123'])
-            ->assertSessionHasErrors('email');
+        $this->postJson('/api/admin/login', ['email' => $customer->email, 'password' => 'secret-pass-123'])
+            ->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->assertGuest();
 
-        $this->post('/admin/login', ['email' => $admin->email, 'password' => 'secret-pass-123'])
-            ->assertRedirect(route('admin.dashboard'));
+        $this->postJson('/api/admin/login', ['email' => $admin->email, 'password' => 'secret-pass-123'])
+            ->assertOk();
         $this->assertAuthenticatedAs($admin);
     }
 }

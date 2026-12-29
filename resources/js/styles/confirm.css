@@ -1,0 +1,13 @@
+.sc-dialog-backdrop { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 1rem; background: #0b1712aa; }
+.sc-dialog { width: min(100%, 29rem); padding: 1.5rem; border: 1px solid var(--danger, #a63d2b); border-radius: 1rem; background: var(--surface, #fff); color: var(--ink, #213b30); box-shadow: 0 20px 60px #0004; }
+.sc-dialog-icon { color: var(--danger, #a63d2b); font-size: 1.7rem; }
+.sc-dialog h2 { margin: .5rem 0; }
+.sc-dialog p { margin: 0 0 1.5rem; line-height: 1.5; }
+.sc-dialog-actions { display: flex; justify-content: flex-end; gap: .75rem; flex-wrap: wrap; }
+.sc-dialog .button-danger { background: #a63d2b; border-color: #a63d2b; color: #fff; }
+.sc-dialog :is(button:focus-visible) { outline: 3px solid var(--danger, #a63d2b); outline-offset: 3px; }
+.sc-delete-toast { position: fixed; inset-inline-end: 1rem; inset-block-end: 1rem; z-index: 1250; display: flex; align-items: center; gap: .75rem; max-width: min(90vw, 28rem); padding: .8rem 1rem; border-radius: .65rem; box-shadow: 0 8px 25px #0003; }
+.sc-delete-toast-success { background: #d9f2df; color: #163b27; border: 1px solid #33784a; }
+.sc-delete-toast-error { background: var(--danger-soft, #fbe7e2); color: var(--danger, #a63d2b); border: 1px solid var(--danger, #a63d2b); }
+.sc-delete-toast button { margin-inline-start: auto; border: 0; background: transparent; color: inherit; font-size: 1.4rem; cursor: pointer; }
+html[data-theme="dark"] .sc-delete-toast-success { background: #213e2e; color: #e4f7e8; border-color: #7fc295; }

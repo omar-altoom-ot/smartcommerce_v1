@@ -16,6 +16,27 @@ class Category extends Model
         return $this->hasMany(Product::class);
     }
 
+    public function translations()
+    {
+        return $this->hasMany(CategoryTranslation::class);
+    }
+
+    public function localizedValue(string $field, string $locale): ?string
+    {
+        $this->loadMissing('translations');
+        $translations = $this->translations;
+
+        foreach ([$locale, 'en'] as $preferred) {
+            $value = $translations->firstWhere('locale', $preferred)?->{$field};
+            if (filled($value)) {
+                return \App\Support\CatalogText::translate($value, $locale, $field === 'name' ? 'Category #'.$this->id : '');
+            }
+        }
+
+        $value = $this->{$field} ?: $translations->first(fn ($translation) => filled($translation->{$field}))?->{$field};
+        return \App\Support\CatalogText::translate($value, $locale, $field === 'name' ? 'Category #'.$this->id : '');
+    }
+
     public function activeProducts()
     {
         return $this->hasMany(Product::class)->where('is_active', true);
@@ -28,6 +49,10 @@ class Category extends Model
 
     public function imageUrl(): string
     {
+        if (filled($this->image_url)) {
+            return $this->image_url;
+        }
+
         $path = 'images/demo/'.$this->slug.'.svg';
 
         return File::exists(public_path($path))
@@ -38,14 +63,15 @@ class Category extends Model
     public function iconName(): string
     {
         return match ($this->slug) {
-            'dairy' => 'droplet',
+            'dairy' => 'milk',
             'meat' => 'beef',
-            'fresh' => 'leaf',
-            'drinks' => 'cup',
+            'fresh' => 'carrot',
+            'drinks' => 'cup-straw',
             'bakery' => 'bread',
-            'frozen' => 'snow',
+            'frozen' => 'snowflake',
             'snacks' => 'cookie',
-            default => 'box',
+            'pantry' => 'wheat',
+            default => 'package',
         };
     }
 

@@ -132,11 +132,11 @@
                 <section class="admin-card">
                     <h2>AI assistant</h2>
                     <div class="settings-status">
-                        <span class="status-badge {{ config('services.gemini.key') && config('services.gemini.model') ? 'status-positive' : 'status-pending' }}">
-                            {{ config('services.gemini.key') && config('services.gemini.model') ? 'Connected' : 'Local demo mode' }}
+                        <span class="status-badge {{ app(\App\Services\OpenRouterService::class)->isConfigured() ? 'status-positive' : 'status-pending' }}">
+                            {{ app(\App\Services\OpenRouterService::class)->isConfigured() ? 'Configured' : 'Local demo mode' }}
                         </span>
                     </div>
-                    <p>When Gemini is not configured, smart lists use the local catalogue matcher and are clearly labelled as a demo. Provider keys are managed in the environment, not here.</p>
+                    <p>When OpenRouter is not configured, smart lists use the local catalogue matcher and are clearly labelled as a demo. OpenRouter settings are managed in the environment.</p>
                 </section>
 
                 <section class="admin-card">

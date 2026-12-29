@@ -1,5 +1,7 @@
 @extends('layouts.user')
 
+@section('body-class', 'account-page')
+
 @section('title', 'Your account')
 @section('meta_description', 'Your SmartCommerce account overview.')
 
@@ -15,7 +17,7 @@
                 </div>
             </div>
             <div class="account-hero-actions">
-                <a class="button button-ghost button-sm" href="{{ route('profile') }}">@include('components.icon', ['name' => 'settings', 'size' => 16]) Edit profile</a>
+                <a class="button button-ghost button-sm" href="{{ route('profile') }}">@include('components.icon', ['name' => 'edit', 'size' => 16]) Edit profile</a>
                 <a class="button button-primary button-sm" href="{{ route('browse') }}">Shop again</a>
             </div>
         </header>
@@ -100,7 +102,7 @@
                                         <a href="{{ route('product', $item->product->id) }}">
                                             <img src="{{ $item->product->imageUrl() }}" alt="" width="64" height="64">
                                             <span>
-                                                <strong>{{ $item->product->name }}</strong>
+                                                <strong>{{ $item->product->localizedValue('name', app()->getLocale()) }}</strong>
                                                 <span>{{ number_format((float) $item->product->price, 2) }} {{ $store['currency'] }}</span>
                                             </span>
                                         </a>
@@ -115,7 +117,7 @@
                     <span class="panel-icon">@include('components.icon', ['name' => 'spark', 'size' => 20])</span>
                     <h2>Plan the week</h2>
                     <p>Describe a meal or a shop and we will match it to real, in-stock products.</p>
-                    <a class="button button-secondary button-block" href="{{ route('home') }}#smart-list-title">Build a smart list</a>
+                    <a class="button button-secondary button-block" href="{{ route('ai.page') }}">Build a smart list</a>
                 </div>
             </aside>
         </div>

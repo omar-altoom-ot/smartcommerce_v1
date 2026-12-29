@@ -106,7 +106,7 @@ class PurchaseFlowTest extends TestCase
         $this->post('/checkout', $this->checkoutPayload($customer));
         $order = Order::firstOrFail();
 
-        $this->actingAs($this->admin())->patch('/admin/orders/'.$order->id, ['status' => 'preparing'])->assertRedirect();
+        $this->actingAs($this->admin())->patchJson('/api/admin/orders/'.$order->id, ['status' => 'preparing'])->assertOk();
 
         $this->actingAs($customer)->patch('/orders/'.$order->id.'/cancel')->assertSessionHasErrors('order');
         $this->assertSame('preparing', $order->fresh()->status);
@@ -124,15 +124,15 @@ class PurchaseFlowTest extends TestCase
         $admin = $this->admin();
         $this->actingAs($admin);
 
-        $this->patch('/admin/orders/'.$order->id, ['status' => 'preparing'])->assertRedirect();
-        $this->patch('/admin/orders/'.$order->id, ['status' => 'out_for_delivery'])->assertRedirect();
-        $this->patch('/admin/orders/'.$order->id, ['status' => 'delivered'])->assertRedirect();
+        $this->patchJson('/api/admin/orders/'.$order->id, ['status' => 'preparing'])->assertOk();
+        $this->patchJson('/api/admin/orders/'.$order->id, ['status' => 'out_for_delivery'])->assertOk();
+        $this->patchJson('/api/admin/orders/'.$order->id, ['status' => 'delivered'])->assertOk();
 
         $order->refresh();
         $this->assertSame('delivered', $order->status);
         $this->assertSame('paid', $order->payment_status);
 
-        $this->patch('/admin/orders/'.$order->id, ['status' => 'cancelled'])->assertSessionHasErrors('status');
+        $this->patchJson('/api/admin/orders/'.$order->id, ['status' => 'cancelled'])->assertUnprocessable()->assertJsonValidationErrors('status');
         $this->assertSame('delivered', $order->fresh()->status);
 
         $this->actingAs($customer)->get('/orders/'.$order->id)->assertOk()->assertSee('Delivered');
@@ -148,10 +148,10 @@ class PurchaseFlowTest extends TestCase
         $order = Order::firstOrFail();
         $order->update(['payment_status' => 'paid']);
 
-        $this->actingAs($this->admin())->patch('/admin/orders/'.$order->id, [
+        $this->actingAs($this->admin())->patchJson('/api/admin/orders/'.$order->id, [
             'status' => 'cancelled',
             'payment_status' => 'paid',
-        ])->assertRedirect();
+        ])->assertOk();
 
         $order->refresh();
         $this->assertSame('cancelled', $order->status);
@@ -168,10 +168,10 @@ class PurchaseFlowTest extends TestCase
         $order = Order::firstOrFail();
 
         $admin = $this->admin();
-        $this->actingAs($admin)->patch('/admin/orders/'.$order->id, ['status' => 'cancelled'])->assertRedirect();
+        $this->actingAs($admin)->patchJson('/api/admin/orders/'.$order->id, ['status' => 'cancelled'])->assertOk();
         $this->assertSame(10, $product->fresh()->stock);
 
-        $this->patch('/admin/orders/'.$order->id, ['status' => 'cancelled'])->assertSessionHasErrors('status');
+        $this->patchJson('/api/admin/orders/'.$order->id, ['status' => 'cancelled'])->assertUnprocessable()->assertJsonValidationErrors('status');
         $this->assertSame(10, $product->fresh()->stock);
     }
 

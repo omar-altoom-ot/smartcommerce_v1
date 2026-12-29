@@ -1,33 +1,33 @@
 @extends('layouts.user')
 
-@section('title', $product->name)
-@section('meta_description', \Illuminate\Support\Str::limit($product->detail ?: 'Shop '.$product->name.' at '.$store['name'].'.', 150))
+@section('title', $product->localizedValue('name', app()->getLocale()))
+@section('meta_description', \Illuminate\Support\Str::limit($product->localizedValue('detail', app()->getLocale()) ?: 'Shop '.$product->localizedValue('name', app()->getLocale()).' at '.$store['name'].'.', 150))
 
 @section('content')
     <div class="container">
         @include('components.breadcrumbs', ['items' => array_filter([
             ['label' => 'Shop', 'url' => route('browse')],
-            $product->category ? ['label' => $product->category->name, 'url' => route('category.show', $product->category)] : null,
-            ['label' => $product->name],
+            $product->category ? ['label' => $product->category->localizedValue('name', app()->getLocale()), 'url' => route('category.show', $product->category)] : null,
+            ['label' => $product->localizedValue('name', app()->getLocale())],
         ])])
 
         <div class="product-detail">
             <div class="product-gallery">
                 <div class="product-gallery-main">
-                    <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" width="640" height="560">
+                    <img src="{{ $product->imageUrl() }}" alt="{{ $product->localizedValue('name', app()->getLocale()) }}" width="640" height="560">
                     @if($product->is_featured)
                         <span class="product-flag">@include('components.icon', ['name' => 'star-filled', 'size' => 14]) Staff pick</span>
                     @endif
                 </div>
                 <div class="product-gallery-notes">
-                    <span>@include('components.icon', ['name' => 'leaf', 'size' => 17]) Chosen from the {{ strtolower($product->category?->name ?? 'market') }} aisle</span>
+                    <span>@include('components.icon', ['name' => 'leaf', 'size' => 17]) Chosen from the {{ strtolower($product->category?->localizedValue('name', app()->getLocale()) ?? 'market') }} aisle</span>
                     <span>@include('components.icon', ['name' => 'shield', 'size' => 17]) Stock checked at checkout</span>
                 </div>
             </div>
 
             <div class="product-detail-body">
-                <span class="eyebrow">{{ $product->category?->name ?? 'The market' }}</span>
-                <h1>{{ $product->name }}</h1>
+                <span class="eyebrow">{{ $product->category?->localizedValue('name', app()->getLocale()) ?? 'The market' }}</span>
+                <h1>{{ $product->localizedValue('name', app()->getLocale()) }}</h1>
 
                 <div class="product-detail-rating">
                     @include('components.rating', ['rating' => $product->rating, 'count' => $product->reviewCount(), 'size' => 16])
@@ -38,7 +38,7 @@
                     @endif
                 </div>
 
-                <p class="product-detail-copy" dir="auto">{{ $product->detail ?: 'A thoughtful everyday pick from our shelves, selected for quality and value.' }}</p>
+                <p class="product-detail-copy" dir="auto">{{ $product->localizedValue('detail', app()->getLocale()) ?: 'A thoughtful everyday pick from our shelves, selected for quality and value.' }}</p>
 
                 <div class="product-purchase">
                     <div class="product-price-line">
@@ -89,7 +89,7 @@
                 </div>
 
                 <dl class="product-facts">
-                    <div><dt>Category</dt><dd>{{ $product->category?->name ?? 'Uncategorised' }}</dd></div>
+                    <div><dt>Category</dt><dd>{{ $product->category?->localizedValue('name', app()->getLocale()) ?? 'Uncategorised' }}</dd></div>
                     <div><dt>Availability</dt><dd>{{ $product->stock > 0 ? $product->stock.' in stock' : 'Currently unavailable' }}</dd></div>
                     <div><dt>Payment</dt><dd>Cash on delivery</dd></div>
                     <div><dt>Delivery</dt><dd>Across {{ $store['address'] }}</dd></div>

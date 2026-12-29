@@ -1,0 +1,10 @@
+.home-page #categories { scroll-margin-top: calc(var(--header-height, 72px) + 1rem); }
+.home-page .product-card-body { display: grid; gap: .25rem; padding: 1rem; }
+.home-page .product-card-body span { color: var(--muted, #4d6055); }
+.home-page .product-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.home-page .market-hero h1 { font-size: clamp(2.2rem, 3.5vw, 3.65rem); }
+.home-page .market-intro { margin-block-start: .65rem; }
+.home-page .market-smart-form { padding: clamp(.75rem, 1.5vw, 1rem); margin-block: .65rem; }
+.home-page .smart-textarea { min-height: 5rem; }
+.home-page .dish-chips { margin-block: .4rem; }
+.home-page .market-hero-image img { max-height: 22rem; }

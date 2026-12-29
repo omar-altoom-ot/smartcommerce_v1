@@ -36,7 +36,7 @@
             <p>Account details are kept while your account is open. Order records are kept for as long as accounting rules require. Contact messages and reviews are kept for up to two years unless they are needed for a dispute. You can ask us to delete an account that has no outstanding orders.</p>
 
             <h2>6. Your choices</h2>
-            <p>You can update your name, email, phone and delivery area from your profile at any time. You can ask for a copy of your data, ask us to correct it, or ask us to delete it by emailing <a href="mailto:{{ $store['email'] }}">{{ $store['email'] }}</a>. We may need to verify that the request comes from you.</p>
+            <p>You can update your name, email, phone and delivery area from your profile at any time. You can ask for a copy of your data, ask us to correct it, or ask us to delete it through @auth<a href="{{ auth()->user()->isAdmin() ? route('admin.support-chat') : route('support-chat') }}">Live Support</a>@else<a href="{{ route('contact') }}">the contact form</a>@endauth. We may need to verify that the request comes from you.</p>
 
             <h2>7. Cookies</h2>
             <p>We use a small number of essential cookies to keep you signed in, protect forms against cross-site request forgery and remember your cart. We do not use advertising trackers. Clearing cookies will sign you out and empty your saved session.</p>
@@ -45,12 +45,12 @@
             <p>Passwords are stored using one-way hashing. Access to the admin workspace is limited to administrator accounts. No system is perfectly secure, so please use a unique password and tell us straight away if you notice unusual activity.</p>
 
             <h2>9. Contact</h2>
-            <p>Questions about this policy? Email <a href="mailto:{{ $store['email'] }}">{{ $store['email'] }}</a> or use the <a href="{{ route('contact') }}">contact form</a>. Our postal address is {{ $store['address'] }}.</p>
+            <p>Questions about this policy? @auth Use <a href="{{ auth()->user()->isAdmin() ? route('admin.support-chat') : route('support-chat') }}">Live Support</a>. @else Email <a href="mailto:{{ $store['email'] }}">{{ $store['email'] }}</a> or use the <a href="{{ route('contact') }}">contact form</a>. @endauth Our postal address is {{ $store['address'] }}.</p>
         </article>
 
         <footer class="prose-foot">
             <a class="button button-secondary" href="{{ route('terms') }}">Read the terms of service</a>
-            <a class="button button-ghost" href="{{ route('contact') }}">Contact the team</a>
+            <a class="button button-ghost" href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('admin.support-chat') : route('support-chat')) : route('contact') }}">Contact the team</a>
         </footer>
     </div>
 @endsection

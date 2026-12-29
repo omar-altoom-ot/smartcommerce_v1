@@ -6,12 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
-use App\Services\GeminiService;
+use App\Services\OpenRouterService;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    public function index(GeminiService $gemini)
+    public function index(OpenRouterService $openrouter)
+    {
+        return view('user.home-react');
+    }
+
+    public function legacyIndex(OpenRouterService $openrouter)
     {
         $rated = fn ($query) => $query
             ->with('category')
@@ -46,7 +51,7 @@ class HomeController extends Controller
             'newArrivals' => $newArrivals,
             'categories' => $categories,
             'stats' => $stats,
-            'aiConfigured' => $gemini->isConfigured(),
+            'aiConfigured' => $openrouter->isConfigured(),
         ]);
     }
 

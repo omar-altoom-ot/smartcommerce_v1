@@ -1,20 +1,22 @@
 @extends('layouts.user')
 
-@section('title', request('search') ? 'Search: '.request('search') : ($activeCategory?->name ?? 'Shop everything'))
+@section('body-class', 'catalog-page')
+
+@section('title', request('search') ? 'Search: '.request('search') : ($activeCategory?->localizedValue('name', app()->getLocale()) ?? 'Shop everything'))
 @section('meta_description', 'Browse fresh produce, pantry staples, drinks, snacks and more at '.$store['name'].'.')
 
 @section('content')
     <div class="container">
         @include('components.breadcrumbs', ['items' => array_filter([
             ['label' => 'Shop', 'url' => route('browse')],
-            $activeCategory ? ['label' => $activeCategory->name] : null,
+            $activeCategory ? ['label' => $activeCategory->localizedValue('name', app()->getLocale())] : null,
         ])])
 
         <header class="page-head page-head-split">
             <div>
                 <span class="eyebrow">{{ $activeCategory ? 'Aisle' : 'The whole market' }}</span>
-                <h1>{{ $activeCategory?->name ?? (request('search') ? 'Results for “'.request('search').'”' : 'Shop everything') }}</h1>
-                <p>{{ $activeCategory?->description ?: 'Filter by aisle, price and availability to find exactly what belongs in your basket.' }}</p>
+                <h1>{{ $activeCategory?->localizedValue('name', app()->getLocale()) ?? (request('search') ? 'Results for “'.request('search').'”' : 'Shop everything') }}</h1>
+                <p>{{ $activeCategory?->localizedValue('description', app()->getLocale()) ?: 'Filter by aisle, price and availability to find exactly what belongs in your basket.' }}</p>
             </div>
             <div class="page-head-aside page-head-count">
                 <strong>{{ number_format($products->total()) }}</strong>
@@ -27,7 +29,7 @@
                 <form class="filter-panel" method="get" action="{{ route('browse') }}" data-list-form>
                     <div class="filter-head">
                         <h2>@include('components.icon', ['name' => 'filter', 'size' => 18]) Filters</h2>
-                        @if(request()->hasAny(['search', 'category', 'min_price', 'max_price', 'sort', 'in_stock']))
+                        @if(request()->hasAny(['search', 'category', 'min_price', 'max_price', 'sort']))
                             <a class="text-link" href="{{ route('browse') }}">Reset</a>
                         @endif
                     </div>
@@ -46,11 +48,23 @@
                             <option value="">All categories</option>
                             @foreach($categories as $category)
                                 <option value="{{ $category->id }}" @selected((string) request('category') === (string) $category->id)>
-                                    {{ $category->name }} ({{ $category->products_count }})
+                                    {{ $category->localizedValue('name', app()->getLocale()) }} ({{ $category->products_count }})
                                 </option>
                             @endforeach
                         </select>
                     </div>
+
+                    @if($activeCategory && filled($activeCategory->subcategories))
+                        <div class="filter-group">
+                            <label class="field-label" for="filter-subcategory">Subcategory</label>
+                            <select class="select" id="filter-subcategory" name="subcategory">
+                                <option value="">All {{ $activeCategory->localizedValue('name', app()->getLocale()) }}</option>
+                                @foreach(json_decode($activeCategory->subcategories, true) as $subcategory)
+                                    <option value="{{ $subcategory['slug'] }}" @selected(request('subcategory') === $subcategory['slug'])>{{ $subcategory['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
 
                     <div class="filter-group">
                         <span class="field-label">Price range</span>
@@ -72,11 +86,6 @@
                         </select>
                     </div>
 
-                    <label class="checkbox-row filter-check">
-                        <input type="checkbox" name="in_stock" value="1" @checked(request()->boolean('in_stock'))>
-                        <span>In stock only</span>
-                    </label>
-
                     <button class="button button-primary button-block" type="submit">Apply filters</button>
                 </form>
 
@@ -89,7 +98,7 @@
             <section class="collection-main" aria-labelledby="collection-title">
                 <div class="list-toolbar">
                     <div class="collection-heading">
-                        <h2 id="collection-title">{{ $activeCategory?->name ?? (request('search') ? 'Matching products' : 'All products') }}</h2>
+                        <h2 id="collection-title">{{ $activeCategory?->localizedValue('name', app()->getLocale()) ?? (request('search') ? 'Matching products' : 'All products') }}</h2>
                         <p>Showing {{ $products->count() }} of {{ $products->total() }}</p>
                     </div>
                     <div class="list-state" aria-live="polite">
@@ -103,10 +112,9 @@
                 @php
                     $activeFilters = collect([
                         request('search') ? 'Search: '.request('search') : null,
-                        $activeCategory?->name,
+                        $activeCategory?->localizedValue('name', app()->getLocale()),
                         request('min_price') ? 'From '.request('min_price') : null,
                         request('max_price') ? 'Up to '.request('max_price') : null,
-                        request()->boolean('in_stock') ? 'In stock' : null,
                     ])->filter();
                 @endphp
 

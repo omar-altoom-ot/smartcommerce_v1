@@ -1,5 +1,7 @@
 @extends('layouts.user')
 
+@section('body-class', 'account-page')
+
 @section('title', 'Order '.$order->order_number)
 @section('meta_description', 'Details and delivery progress for order '.$order->order_number.'.')
 
@@ -24,7 +26,7 @@
                     @include('components.status-badge', ['status' => 'paid', 'label' => 'Paid'])
                 @endif
                 @if($order->canCancel())
-                    <form method="post" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('Cancel this order? Items will be returned to stock.')">
+                    <form method="post" action="{{ route('orders.cancel', $order) }}" onsubmit="return false" data-confirm-key="cancelOrder" data-confirm-kind="cancel">
                         @csrf
                         @method('patch')
                         <button class="button button-ghost button-sm" type="submit">Cancel order</button>
@@ -95,7 +97,7 @@
                         <li>
                             <span class="order-item-qty">{{ $item->quantity }}×</span>
                             <span class="order-item-name">
-                                {{ $item->product_name }}
+                                {{ \App\Support\CatalogText::translate($item->product_name) }}
                                 <small>{{ number_format((float) $item->unit_price, 2) }} {{ $order->currency }} each</small>
                             </span>
                             <span class="order-item-price">{{ number_format((float) $item->line_total, 2) }} {{ $order->currency }}</span>
@@ -143,7 +145,7 @@
                 <div class="panel order-help">
                     <h2>Need to change something?</h2>
                     <p>Contact the store with your order number and we will help where we can.</p>
-                    <a class="button button-secondary button-block" href="{{ route('contact') }}">Contact us</a>
+                    <a class="button button-secondary button-block" href="{{ route('support-chat') }}">Live support</a>
                 </div>
             </aside>
         </div>

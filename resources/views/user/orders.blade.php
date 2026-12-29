@@ -1,5 +1,7 @@
 @extends('layouts.user')
 
+@section('body-class', 'account-page')
+
 @section('title', 'Your orders')
 @section('meta_description', 'Track current deliveries and revisit past SmartCommerce orders.')
 
@@ -19,7 +21,7 @@
             <div class="order-filters" role="navigation" aria-label="Filter orders by status">
                 <a class="chip-tab {{ ! request('status') ? 'is-active' : '' }}" href="{{ route('orders') }}">All <span>{{ $statusCounts->sum() }}</span></a>
                 @foreach(['new' => 'Received', 'preparing' => 'Preparing', 'out_for_delivery' => 'On the way', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled'] as $status => $label)
-                    <a class="chip-tab {{ request('status') === $status ? 'is-active' : '' }}" href="{{ route('orders', ['status' => $status]) }}">{{ $label }} <span>{{ $statusCounts[$status] ?? 0 }}</span></a>
+                    <a class="chip-tab {{ request('status') === $status ? 'is-active' : '' }}" href="{{ route('orders', ['status' => $status]) }}">{{ $label }} <span>{{ (int) ($statusCounts[$status] ?? 0) }}</span></a>
                 @endforeach
             </div>
 
@@ -53,7 +55,7 @@
                                 <div class="order-card-actions">
                                     <a class="button button-secondary button-sm" href="{{ route('orders.details', $order->id) }}">View details</a>
                                     @if($order->canCancel())
-                                        <form method="post" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('Cancel this order? Items will be returned to stock.')">
+                                        <form method="post" action="{{ route('orders.cancel', $order) }}" onsubmit="return false" data-confirm-key="cancelOrder" data-confirm-kind="cancel">
                                             @csrf
                                             @method('patch')
                                             <button class="button button-ghost button-sm" type="submit">Cancel</button>

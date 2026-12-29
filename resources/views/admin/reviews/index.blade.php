@@ -20,7 +20,7 @@
 
     @if($reviews->isEmpty())
         @include('components.empty-state', [
-            'icon' => 'star',
+            'icon' => 'review',
             'title' => request('status') ? 'Nothing in this queue' : 'No reviews yet',
             'text' => request('status') === 'pending' ? 'The moderation queue is clear.' : 'Customer reviews will appear here after they are submitted.',
             'actionUrl' => route('admin.reviews'),
@@ -56,7 +56,7 @@
                             @method('patch')
                             <button class="button button-secondary button-sm" type="submit">{{ $review->is_approved ? 'Hide from storefront' : 'Approve review' }}</button>
                         </form>
-                        <form method="post" action="{{ route('api.admin.reviews.destroy', $review) }}" onsubmit="return confirm('Delete this review permanently?')">
+                        <form method="post" action="{{ route('api.admin.reviews.destroy', $review) }}" onsubmit="return false" data-confirm-key="deleteReview">
                             @csrf
                             @method('delete')
                             <button class="button button-ghost button-sm text-button-danger" type="submit">Delete</button>

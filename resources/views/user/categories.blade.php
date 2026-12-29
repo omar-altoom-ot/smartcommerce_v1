@@ -22,9 +22,9 @@
                     </div>
                     <div class="category-showcase-body">
                         <span class="product-category">{{ number_format($category->active_products_count) }} {{ \Illuminate\Support\Str::plural('product', $category->active_products_count) }}</span>
-                        <h2><a href="{{ route('category.show', $category) }}">{{ $category->name }}</a></h2>
-                        <p>{{ $category->description ?: 'Everyday picks from the '.strtolower($category->name).' aisle, chosen for quality and value.' }}</p>
-                        <a class="button button-secondary button-sm" href="{{ route('category.show', $category) }}">Shop {{ strtolower($category->name) }} @include('components.icon', ['name' => 'arrow-right', 'size' => 15])</a>
+                        <h2><a href="{{ route('category.show', $category) }}">{{ $category->localizedValue('name', app()->getLocale()) }}</a></h2>
+                        <p>{{ $category->localizedValue('description', app()->getLocale()) ?: 'Everyday picks from the '.strtolower($category->localizedValue('name', app()->getLocale())).' aisle, chosen for quality and value.' }}</p>
+                        <a class="button button-secondary button-sm" href="{{ route('category.show', $category) }}">Shop {{ strtolower($category->localizedValue('name', app()->getLocale())) }} @include('components.icon', ['name' => 'arrow-right', 'size' => 15])</a>
                     </div>
                 </article>
             @endforeach

@@ -28,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('place-orders', fn (User $user) => $user->role === 'customer');
+        Gate::define('skip-smart-list-daily-limit', fn (User $user) => strcasecmp($user->email, 'demo.shopper.1@example.test') === 0);
 
         Paginator::defaultView('components.pagination');
         Paginator::defaultSimpleView('components.pagination');

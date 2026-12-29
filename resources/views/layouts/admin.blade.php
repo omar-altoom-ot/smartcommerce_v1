@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#0d3b2e">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Admin') · {{ $store['name'] }} admin</title>
-    <link rel="icon" href="{{ asset('images/demo/basket.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('images/brand/smartcommerce-logo.png') }}" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
     <aside class="admin-sidebar" id="admin-sidebar">
         <div class="admin-brand-row">
             <a class="brand" href="{{ route('admin.dashboard') }}">
-                <span class="brand-mark">@include('components.icon', ['name' => 'spark', 'size' => 19])</span>
+                <span class="brand-mark" style="background:var(--cream)">@include('components.brand-logo')</span>
                 <span class="brand-text">{{ $store['name'] }}</span>
             </a>
             <button class="icon-button admin-sidebar-close" type="button" data-admin-close aria-label="Close menu">
@@ -41,7 +41,7 @@
                 @include('components.icon', ['name' => 'box', 'size' => 18]) <span>Products</span>
             </a>
             <a href="{{ route('admin.categories') }}" class="{{ request()->routeIs('admin.categories*', 'api.admin.categories*') ? 'is-active' : '' }}">
-                @include('components.icon', ['name' => 'tag', 'size' => 18]) <span>Categories</span>
+                @include('components.icon', ['name' => 'categories', 'size' => 18]) <span>Categories</span>
             </a>
 
             <span class="admin-nav-label">Sales</span>
@@ -55,7 +55,7 @@
 
             <span class="admin-nav-label">Engagement</span>
             <a href="{{ route('admin.reviews') }}" class="{{ request()->routeIs('admin.reviews*', 'api.admin.reviews*') ? 'is-active' : '' }}">
-                @include('components.icon', ['name' => 'star', 'size' => 18]) <span>Reviews</span>
+                @include('components.icon', ['name' => 'review', 'size' => 18]) <span>Reviews</span>
                 @if($adminPendingReviews > 0)<span class="nav-badge">{{ $adminPendingReviews }}</span>@endif
             </a>
             <a href="{{ route('admin.support-chat') }}" class="{{ request()->routeIs('admin.support-chat', 'admin.messages*') ? 'is-active' : '' }}">
@@ -63,7 +63,7 @@
                 @if($adminUnreadMessages > 0)<span class="nav-badge">{{ $adminUnreadMessages }}</span>@endif
             </a>
             <a href="{{ route('admin.notifications') }}" class="{{ request()->routeIs('admin.notifications', 'api.admin.notifications') ? 'is-active' : '' }}">
-                @include('components.icon', ['name' => 'alert', 'size' => 18]) <span>Activity</span>
+                @include('components.icon', ['name' => 'bell', 'size' => 18]) <span>Activity</span>
             </a>
 
             <span class="admin-nav-label">System</span>
@@ -106,7 +106,7 @@
                 @include('components.guest-preferences')
                 <a class="button button-ghost button-sm" href="{{ route('home') }}">View store</a>
                 <a class="icon-link" href="{{ route('admin.notifications') }}" aria-label="Activity">
-                    @include('components.icon', ['name' => 'message'])
+                    @include('components.icon', ['name' => 'bell'])
                     @if($adminNewOrders + $adminPendingReviews + $adminUnreadMessages > 0)
                         <span class="count-bubble">{{ $adminNewOrders + $adminPendingReviews + $adminUnreadMessages }}</span>
                     @endif
@@ -123,6 +123,8 @@
 
 <div class="admin-backdrop" data-admin-backdrop hidden></div>
 @include('shared.loading')
+<div id="smartcommerce-confirm" translate="no"></div>
+@vite('resources/js/confirm.jsx')
 <script src="{{ asset('js/store.js') }}" defer></script>
 @stack('scripts')
 <script src="{{ asset('js/admin-api.js') }}" defer></script>

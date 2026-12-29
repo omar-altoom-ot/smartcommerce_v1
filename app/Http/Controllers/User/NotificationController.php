@@ -17,12 +17,12 @@ class NotificationController extends Controller
 
         $updates = $orders->map(function ($order) {
             [$title, $description, $icon] = match ($order->status) {
-                'new' => ['Order received', 'We received your order and will confirm it shortly.', 'receipt'],
+                'new' => ['Order received', 'We received your order and will confirm it shortly.', 'clipboard-list'],
                 'preparing' => ['Your order is being prepared', 'The store is picking and packing your items.', 'box'],
                 'out_for_delivery' => ['Your order is on the way', 'Your order has left the store.', 'truck'],
-                'delivered' => ['Order delivered', 'Your order has arrived. Enjoy your shop!', 'check'],
+                'delivered' => ['Order delivered', 'Your order has arrived. Enjoy your shop!', 'circle-check'],
                 'cancelled' => ['Order cancelled', 'This order was cancelled and its items were returned to stock.', 'ban'],
-                default => ['Order updated', 'There is an update on your order.', 'info'],
+                default => ['Order updated', 'There is an update on your order.', 'bell'],
             };
 
             return [

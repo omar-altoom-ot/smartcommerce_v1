@@ -39,12 +39,12 @@
             <p>We are responsible for loss you suffer that is a foreseeable result of our failure to follow these terms. We are not responsible for indirect losses, such as lost profits, or for failures caused by events beyond our reasonable control. Nothing in these terms limits rights you have under mandatory consumer law.</p>
 
             <h2>9. Changes and contact</h2>
-            <p>We may update these terms as the store changes; the date at the top always shows the current version. Questions? Email <a href="mailto:{{ $store['email'] }}">{{ $store['email'] }}</a> or use the <a href="{{ route('contact') }}">contact form</a>.</p>
+            <p>We may update these terms as the store changes; the date at the top always shows the current version. Questions? @auth Use <a href="{{ auth()->user()->isAdmin() ? route('admin.support-chat') : route('support-chat') }}">Live Support</a>. @else Email <a href="mailto:{{ $store['email'] }}">{{ $store['email'] }}</a> or use the <a href="{{ route('contact') }}">contact form</a>. @endauth</p>
         </article>
 
         <footer class="prose-foot">
             <a class="button button-secondary" href="{{ route('privacy') }}">Read the privacy policy</a>
-            <a class="button button-ghost" href="{{ route('contact') }}">Contact the team</a>
+            <a class="button button-ghost" href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('admin.support-chat') : route('support-chat')) : route('contact') }}">Contact the team</a>
         </footer>
     </div>
 @endsection

@@ -30,7 +30,7 @@
                     @foreach($order->items as $item)
                         <li>
                             <span class="order-item-qty">{{ $item->quantity }}×</span>
-                            <span class="order-item-name">{{ $item->product_name }}</span>
+                            <span class="order-item-name">{{ \App\Support\CatalogText::translate($item->product_name) }}</span>
                             <span class="order-item-price">{{ number_format((float) $item->line_total, 2) }} {{ $order->currency }}</span>
                         </li>
                     @endforeach

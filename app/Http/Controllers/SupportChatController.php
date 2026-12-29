@@ -29,7 +29,7 @@ class SupportChatController extends Controller
             return response()->json($this->inbox())->header('Cache-Control', 'no-store');
         }
 
-        return view('admin.support-chat', ['customer' => $customer]);
+        return view('shared.chat-react', ['customer' => $customer, 'admin' => true]);
     }
 
     private function inbox()
@@ -57,7 +57,7 @@ class SupportChatController extends Controller
         }
 
         if (!$request->expectsJson()) {
-            return view('user.support-chat');
+            return view('shared.chat-react', ['customer' => null, 'admin' => false]);
         }
 
         $after = max(0, (int) $request->query('after', 0));

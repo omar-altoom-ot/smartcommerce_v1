@@ -13,9 +13,19 @@ class CartController extends Controller
     public function index(Request $request)
     {
         $cart = Cart::firstOrCreate(['user_id' => $request->user()->id]);
-        $cartItems = $cart->items()->with('product.category')->get();
+        $cartItems = $cart->items()->with(['product.category.translations', 'product.translations'])->get();
         $subtotal = (int) round($cartItems->sum(fn ($item) => $item->product->priceInCents() * $item->quantity));
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'subtotal_cents' => $subtotal,
+                'quantity' => $cartItems->sum('quantity'),
+                'items' => $cartItems->map(fn ($item) => [
+                    'id' => $item->id, 'quantity' => $item->quantity,
+                    'product' => new \App\Http\Resources\ProductResource($item->product),
+                ]),
+            ]);
+        }
         return view('user.cart', compact('cartItems', 'subtotal'));
     }
 
@@ -28,6 +38,9 @@ class CartController extends Controller
         $cart = Cart::firstOrCreate(['user_id' => $request->user()->id]);
         $cart->addProducts([$data['product_id'] => (int) $data['quantity']]);
 
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
         return back()->with('success', 'Added to your basket.');
     }
 
@@ -38,6 +51,9 @@ class CartController extends Controller
             $cart->items()->findOrFail($id)->delete();
         });
 
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
         return back()->with('success', 'Item removed from your basket.');
     }
 
@@ -53,6 +69,9 @@ class CartController extends Controller
             $item->update($data);
         });
 
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
         return back()->with('success', 'Quantity updated.');
     }
 
@@ -63,6 +82,9 @@ class CartController extends Controller
             $cart?->items()->delete();
         });
 
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
         return back()->with('success', 'Your basket is now empty.');
     }
 }

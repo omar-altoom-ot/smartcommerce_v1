@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-language="{{ app()->getLocale() }}" data-theme="light">
 <head>
     <meta charset="utf-8">
     @include('components.initial-preferences')
@@ -7,12 +7,13 @@
     <meta name="theme-color" content="#0d3b2e">
     <meta name="description" content="@yield('meta_description', $store['description'] ?? 'Fresh finds, pantry staples and a smarter way to fill your basket.')">
     <title>@yield('title', $store['name']) · {{ $store['name'] }}</title>
-    <link rel="icon" href="{{ asset('images/demo/basket.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('images/brand/smartcommerce-logo.png') }}" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/storefront.css') }}?v={{ filemtime(public_path('css/storefront.css')) }}">
 </head>
 <body class="@yield('body-class')">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -34,37 +35,27 @@
             </button>
 
             <a class="brand" href="{{ route('home') }}" aria-label="{{ $store['name'] }} home">
-                <span class="brand-mark">@include('components.icon', ['name' => 'spark', 'size' => 19])</span>
+                <span class="brand-mark">@include('components.brand-logo')</span>
                 <span class="brand-text">{{ $store['name'] }}</span>
             </a>
 
             <nav class="primary-nav" aria-label="Primary">
                 <a href="{{ route('browse') }}" class="nav-link {{ request()->routeIs('browse', 'category.show', 'products', 'product') ? 'is-active' : '' }}">Shop</a>
-                <a href="{{ route('categories.index') }}" class="nav-link {{ request()->routeIs('categories.index') ? 'is-active' : '' }}">Categories</a>
-                <a href="{{ route('recommendations') }}" class="nav-link {{ request()->routeIs('recommendations') ? 'is-active' : '' }}">Discover</a>
-                <a href="{{ route('contact') }}" class="nav-link {{ request()->routeIs('contact') ? 'is-active' : '' }}">Contact</a>
+                <a href="{{ route('home') }}#categories" class="nav-link">Categories</a>
+                <a class="nav-link" href="{{ route('ai.page') }}">Smart assistant</a>
+                @guest<a href="{{ route('contact') }}" class="nav-link {{ request()->routeIs('contact') ? 'is-active' : '' }}">Contact</a>@endguest
             </nav>
 
-            <form class="header-search" method="get" action="{{ route('browse') }}" role="search">
-                @include('components.icon', ['name' => 'search', 'size' => 18])
-                <input type="search" name="search" value="{{ request('search') }}" placeholder="Search the market" aria-label="Search products" maxlength="180">
-            </form>
-
             <div class="header-actions">
-                @if(auth()->user()?->role === 'customer')
-                    <a class="icon-link" href="{{ route('support-chat') }}" aria-label="Live support" title="Live support">
-                        @include('components.icon', ['name' => 'message'])
-                    </a>
-                @endif
                 @auth
                     <a class="icon-link wishlist-link" href="{{ route('wishlist') }}" aria-label="Wishlist ({{ $wishlistCount }} items)">
-                        @include('components.icon', ['name' => 'heart'])
+                        @include('components.icon', ['name' => 'heart'])<small>Wishlist</small>
                         @if($wishlistCount > 0)<span class="count-bubble">{{ $wishlistCount }}</span>@endif
                     </a>
                     @can('place-orders')
                         <a class="icon-link cart-link" href="{{ route('cart') }}" aria-label="Basket ({{ $cartCount }} items)">
-                            @include('components.icon', ['name' => 'bag'])
-                            @if($cartCount > 0)<span class="count-bubble">{{ $cartCount }}</span>@endif
+                            @include('components.icon', ['name' => 'bag'])<small>Basket</small>
+                            <span class="count-bubble">{{ $cartCount }}</span>
                         </a>
                     @endcan
                     <details class="account-menu">
@@ -79,9 +70,10 @@
                                 <span>{{ auth()->user()->email }}</span>
                             </div>
                             <a href="{{ route('dashboard') }}">@include('components.icon', ['name' => 'grid', 'size' => 17]) Account overview</a>
+                            <a href="{{ route('profile') }}" @if(request()->routeIs('profile')) aria-current="page" @endif>@include('components.icon', ['name' => 'user', 'size' => 17]) Profile</a>
                             <a href="{{ route('orders') }}">@include('components.icon', ['name' => 'receipt', 'size' => 17]) My orders</a>
                             <a href="{{ route('wishlist') }}">@include('components.icon', ['name' => 'heart', 'size' => 17]) Wishlist</a>
-                            <a href="{{ route('notifications') }}">@include('components.icon', ['name' => 'message', 'size' => 17]) Notifications</a>
+                            <a href="{{ route('notifications') }}">@include('components.icon', ['name' => 'bell', 'size' => 17]) Notifications</a>
                             @if(auth()->user()->isAdmin())
                                 <a href="{{ route('admin.dashboard') }}">@include('components.icon', ['name' => 'shield', 'size' => 17]) Admin workspace</a>
                             @endif
@@ -101,14 +93,10 @@
         </div>
 
         <div class="mobile-nav" id="mobile-nav" hidden>
-            <form class="mobile-search" method="get" action="{{ route('browse') }}" role="search">
-                @include('components.icon', ['name' => 'search', 'size' => 18])
-                <input type="search" name="search" value="{{ request('search') }}" placeholder="Search the market" aria-label="Search products">
-            </form>
             <nav aria-label="Mobile">
                 <a href="{{ route('browse') }}">Shop everything</a>
-                <a href="{{ route('categories.index') }}">Browse categories</a>
-                <a href="{{ route('recommendations') }}">Discover</a>
+                <a href="{{ route('home') }}#categories">Browse categories</a>
+                <a class="nav-link" href="{{ route('ai.page') }}">Smart assistant</a>
                 @auth
                     <a href="{{ route('dashboard') }}">My account</a>
                     <a href="{{ route('orders') }}">My orders</a>
@@ -118,10 +106,7 @@
                     <a href="{{ route('login') }}">Sign in</a>
                     <a href="{{ route('register') }}">Create an account</a>
                 @endauth
-                <a href="{{ route('contact') }}">Contact us</a>
-                @if(auth()->user()?->role === 'customer')
-                    <a href="{{ route('support-chat') }}">Live support</a>
-                @endif
+                @guest<a href="{{ route('contact') }}">Contact us</a>@endguest
             </nav>
         </div>
     </header>
@@ -135,12 +120,12 @@
         <div class="container footer-grid">
             <div class="footer-brand">
                 <a class="brand" href="{{ route('home') }}">
-                    <span class="brand-mark">@include('components.icon', ['name' => 'spark', 'size' => 19])</span>
+                    <span class="brand-mark">@include('components.brand-logo')</span>
                     <span class="brand-text">{{ $store['name'] }}</span>
                 </a>
                 <p>{{ $store['tagline'] }}</p>
                 <div class="footer-contact">
-                    <a href="mailto:{{ $store['email'] }}">@include('components.icon', ['name' => 'mail', 'size' => 16]) {{ $store['email'] }}</a>
+                    @guest<a href="mailto:{{ $store['email'] }}">@include('components.icon', ['name' => 'mail', 'size' => 16]) {{ $store['email'] }}</a>@endguest
                     <a href="tel:{{ preg_replace('/\s+/', '', $store['phone'] ?? '') }}">@include('components.icon', ['name' => 'phone', 'size' => 16]) {{ $store['phone'] }}</a>
                     <span>@include('components.icon', ['name' => 'pin', 'size' => 16]) {{ $store['address'] }}</span>
                 </div>
@@ -148,8 +133,8 @@
             <div class="footer-column">
                 <h4>Shop</h4>
                 <a href="{{ route('browse') }}">All products</a>
-                <a href="{{ route('categories.index') }}">Categories</a>
-                <a href="{{ route('recommendations') }}">Discover</a>
+                <a href="{{ route('home') }}#categories">Categories</a>
+                <a href="{{ route('ai.page') }}">Smart assistant</a>
                 @auth<a href="{{ route('wishlist') }}">Wishlist</a>@endauth
             </div>
             <div class="footer-column">
@@ -166,7 +151,8 @@
             </div>
             <div class="footer-column">
                 <h4>Help</h4>
-                <a href="{{ route('contact') }}">Contact us</a>
+                @guest<a href="{{ route('contact') }}">Contact us</a>@endguest
+                @if(auth()->user()?->role === 'customer')<a href="{{ route('support-chat') }}">Live support</a>@endif
                 <a href="{{ route('privacy') }}">Privacy</a>
                 <a href="{{ route('terms') }}">Terms</a>
                 <a href="{{ route('admin.login') }}">Admin portal</a>
@@ -179,10 +165,16 @@
     </footer>
 </div>
 
+@if(auth()->user()?->role === 'customer' && !request()->routeIs('support-chat'))
+<a class="floating-support" href="{{ route('support-chat') }}" aria-label="Live support" title="Live support">@include('components.icon', ['name' => 'headset', 'size' => 23])<span>Support</span></a>
+@endif
 @include('shared.loading')
+<div id="smartcommerce-confirm" translate="no"></div>
+@vite('resources/js/confirm.jsx')
 
-<script src="{{ asset('js/store.js') }}" defer></script>
+<script src="{{ asset('js/store.js') }}?v={{ filemtime(public_path('js/store.js')) }}" defer></script>
 <script src="{{ asset('js/lists.js') }}" defer></script>
+@if(request()->routeIs('results'))<script src="{{ asset('js/dishes.js') }}" defer></script>@endif
 @stack('scripts')
 </body>
 </html>

@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\Product;
 use App\Models\SmartList;
-use App\Services\GeminiService;
+use App\Services\OpenRouterService;
 use App\Services\LocalSmartListService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,17 +15,16 @@ use Illuminate\Validation\ValidationException;
 
 class SmartListController extends Controller
 {
-    public function store(Request $request, GeminiService $gemini, LocalSmartListService $localMatcher)
+    public function store(Request $request, OpenRouterService $openrouter, LocalSmartListService $localMatcher)
     {
         $request->validate([
             'prompt' => ['required', 'string', 'max:1000'],
             'servings' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $products = Product::with('category')
+        $products = Product::with(['category.translations', 'translations'])
             ->where('is_active', true)
             ->where('stock', '>', 0)
-            ->limit(min(100, (int) config('services.gemini.max_catalog', 100)))
             ->get()
             ->keyBy('id');
 
@@ -33,24 +32,26 @@ class SmartListController extends Controller
             return back()->withInput()->withErrors(['prompt' => 'No products are available right now.']);
         }
 
-        $isAi = $gemini->isConfigured();
-        $day = now('Asia/Amman');
-        $usageKey = 'smart-list:'.$request->user()->id.':'.$day->toDateString();
-        Cache::lock($usageKey.':lock', 10)->block(5, function () use ($usageKey, $day) {
-            $used = (int) Cache::get($usageKey, 0);
-            if ($used >= 3) {
-                throw ValidationException::withMessages([
-                    'prompt' => 'You have used your 3 daily requests. Try again tomorrow (Amman time).',
-                ]);
-            }
-            Cache::put($usageKey, $used + 1, $day->copy()->addDay()->startOfDay());
-        });
+        $isAi = $openrouter->isConfigured();
+        if ($request->user()->cannot('skip-smart-list-daily-limit')) {
+            $day = now('Asia/Amman');
+            $usageKey = 'smart-list:'.$request->user()->id.':'.$day->toDateString();
+            Cache::lock($usageKey.':lock', 10)->block(5, function () use ($usageKey, $day) {
+                $used = (int) Cache::get($usageKey, 0);
+                if ($used >= 3) {
+                    throw ValidationException::withMessages([
+                        'prompt' => 'You have used your 3 daily requests. Try again tomorrow (Amman time).',
+                    ]);
+                }
+                Cache::put($usageKey, $used + 1, $day->copy()->addDay()->startOfDay());
+            });
+        }
         $result = $isAi
-            ? $gemini->makeList($request->prompt, $products, $request->filled('servings') ? $request->integer('servings') : null)
+            ? $openrouter->makeList($request->prompt, $products, $request->filled('servings') ? $request->integer('servings') : null)
             : $localMatcher->makeList($request->prompt, $products, $request->filled('servings') ? $request->integer('servings') : null);
 
         if (! empty($result['question'])) {
-            return redirect()->route('home')->withInput()->with('question', $result['question']);
+            return redirect()->route('ai.page')->withInput()->with('question', $result['question']);
         }
 
         $list = DB::transaction(function () use ($request, $result, $products, $isAi) {
@@ -61,6 +62,9 @@ class SmartListController extends Controller
             ]);
             foreach ($result['items'] as $item) {
                 $product = $products->get($item['product_id']);
+                if (! $product && (int) $item['product_id'] !== 0) {
+                    continue;
+                }
                 // Only IDs sent in our catalog can become purchasable results.
                 $list->items()->create([
                     'product_id' => $product?->id,
@@ -83,13 +87,15 @@ class SmartListController extends Controller
     {
         $id = $id ?? $request->session()->get('smart_list_id');
         if (! $id) {
-            return redirect()->route('home');
+            return redirect()->route('ai.page');
         }
         $list = SmartList::with('items.product')->findOrFail($id);
         $this->checkOwner($request, $list);
         $results = $list->items->filter(fn ($item) => $item->product && $item->product->is_active && $item->product->stock > 0)->groupBy('name');
+        $unavailable = $list->items->pluck('name')->unique()->reject(fn ($name) => $results->has($name));
+        $ingredientNames = app(\App\Services\SmartListTranslationService::class)->names($list->items->pluck('name')->all(), app()->getLocale());
 
-        return view('user.results', compact('list', 'results'));
+        return view('user.results', compact('list', 'results', 'unavailable', 'ingredientNames'));
     }
 
     public function choose(Request $request, SmartList $list)
@@ -100,8 +106,7 @@ class SmartListController extends Controller
             'items.*.id' => ['nullable', 'integer'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
         ]);
-        $cart = Cart::firstOrCreate(['user_id' => $request->user()->id]);
-        DB::transaction(function () use ($list, $data, $cart, $request) {
+        DB::transaction(function () use ($list, $data, $request) {
             $quantities = [];
             $selected = [];
             foreach ($data['items'] as $choice) {
@@ -116,7 +121,7 @@ class SmartListController extends Controller
             if (! $selected) {
                 throw ValidationException::withMessages(['items' => 'Choose at least one product.']);
             }
-            $cart->addProducts($quantities);
+            Cart::firstOrCreate(['user_id' => $request->user()->id])->addProducts($quantities);
             $list->items()->update(['is_selected' => false]);
             $list->items()->whereIn('id', $selected)->update(['is_selected' => true]);
             if (! $list->user_id) {

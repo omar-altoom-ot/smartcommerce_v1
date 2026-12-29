@@ -23,7 +23,7 @@
             <strong>Delete this product</strong>
             <p>This removes the listing and its managed image. Existing order snapshots are kept for records.</p>
         </div>
-        <form method="post" action="{{ route('api.admin.products.destroy', $product) }}" onsubmit="return confirm('Delete {{ $product->name }}? This cannot be undone.')">
+        <form method="post" action="{{ route('api.admin.products.destroy', $product) }}" onsubmit="return false" data-confirm-key="deleteProduct" data-confirm-name="{{ $product->name }}">
             @csrf
             @method('delete')
             <button class="button button-danger button-sm" type="submit">@include('components.icon', ['name' => 'trash', 'size' => 16]) Delete permanently</button>

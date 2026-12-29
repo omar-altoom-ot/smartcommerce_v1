@@ -213,6 +213,223 @@
         var theme = document.querySelector('[data-theme-select]');
         var root = document.documentElement;
         var translations = {
+            "Bakery": "المخبوزات",
+            "Dairy": "الألبان",
+            "Drinks": "المشروبات",
+            "Fresh": "الخضار والفواكه",
+            "Frozen": "المجمّدات",
+            "Meat": "اللحوم",
+            "Pantry": "أساسيات المطبخ",
+            "Snacks": "وجبات خفيفة",
+            "Shop by aisle": "تسوّق حسب القسم",
+            "Explore all categories": "تصفّح كل الأقسام",
+            "Featured products": "منتجات مميزة",
+            "Shop all products": "تسوّق كل المنتجات",
+            "New on the shelves": "وصل حديثًا",
+            "See all new arrivals": "شوف كل المنتجات الجديدة",
+            "Fresh picks are coming soon.": "منتجات مميزة قريبًا.",
+            "New arrivals are on their way.": "المنتجات الجديدة بالطريق.",
+            "Our aisles are being prepared. Check back soon.": "عم نجهّز أقسام المتجر. ارجع قريبًا.",
+            "Shopping with SmartCommerce": "التسوّق مع SmartCommerce",
+            "Add the detail below and we will finish the list.": "أضف التفاصيل بالأسفل حتى نكمّل القائمة.",
+            "Every aisle, in one place": "كل الأقسام بمكان واحد",
+            "Eight carefully edited aisles — from the morning bakery to the freezer drawer.": "ثمانية أقسام، من المخبوزات الطازجة للمجمّدات.",
+            "Cannot find something?": "مش لاقي اللي بدك إياه؟",
+            "Tell us what is missing from the shelves.": "احكيلنا شو المنتج اللي بدك نوفّره.",
+            "Request a product": "اطلب توفير منتج",
+            "Maximum price": "أعلى سعر",
+            "Minimum price": "أقل سعر",
+            "Milk, rice, bread…": "حليب، رز، خبز…",
+            "Name: A–Z": "الاسم أبجديًا",
+            "Product filters": "تصفية المنتجات",
+            "Reset": "إعادة ضبط",
+            "Updating results…": "عم نحدّث النتائج…",
+            "Stock is checked again at checkout, so what you see is what we can pack.": "بنتأكد من المخزون مرة ثانية عند إتمام الطلب.",
+            "Almost yours": "خطوة أخيرة قبل الطلب",
+            "Calculated at checkout": "يُحسب عند إتمام الطلب",
+            "Change quantities or remove anything you no longer need.": "عدّل الكميات أو احذف اللي ما بتحتاجه.",
+            "Delivery and tax are calculated at checkout.": "التوصيل والضريبة بيتم حسابهم عند إتمام الطلب.",
+            "Estimated total": "المجموع التقديري",
+            "Items in your basket": "منتجات السلة",
+            "Available": "متوفر",
+            "Building, street, floor or landmark": "المبنى، الشارع، الطابق أو أقرب معلم",
+            "By placing this order you agree to our": "بإتمام الطلب، إنت بتوافق على",
+            "Card payment": "الدفع بالبطاقة",
+            "Choose how you would like to pay.": "اختَر طريقة الدفع المناسبة إلك.",
+            "City": "المدينة",
+            "Confirm where the order is going and how you will pay. You can review everything before placing it.": "أكّد عنوان التوصيل وطريقة الدفع. بتقدر تراجع التفاصيل قبل إرسال الطلب.",
+            "Contact details": "بيانات التواصل",
+            "Final step": "الخطوة الأخيرة",
+            "Free": "مجاني",
+            "Gate code, preferred time, or anything the driver should know.": "رمز البوابة أو الوقت المفضّل أو أي تفاصيل للسائق.",
+            "Need a hand?": "بدك مساعدة؟",
+            "Pay securely on Stripe Checkout.": "ادفع بأمان عبر Stripe.",
+            "Pay the driver when your order arrives. Available now.": "ادفع للسائق لما يوصلك الطلب.",
+            "Phone number": "رقم الهاتف",
+            "Please give the driver enough detail to find the door.": "أضف تفاصيل كافية حتى يقدر السائق يوصل لعنوانك.",
+            "Postal code": "الرمز البريدي",
+            "Street address": "عنوان الشارع",
+            "We use these only for this order and delivery updates.": "بنستخدم هالبيانات لتنسيق الطلب وإرسال تحديثات التوصيل.",
+            "Your order": "طلبك",
+            "terms": "الشروط",
+            "privacy policy": "سياسة الخصوصية",
+            "Ask a question": "اسألنا",
+            "Pay cash on delivery and enjoy.": "ادفع نقدًا عند استلام الطلب.",
+            "Prepared": "تم التجهيز",
+            "Track this order": "تتبّع الطلب",
+            "We check stock and confirm your details.": "بنتحقق من المخزون وبنأكّد تفاصيل طلبك.",
+            "We have your order and will confirm it shortly. A receipt has been sent to": "وصلنا طلبك ورح نأكّده قريبًا. أرسلنا الإيصال إلى",
+            "What happens next": "الخطوات التالية",
+            "What you ordered": "المنتجات اللي طلبتها",
+            "Your items are picked and packed.": "بنجهّز منتجاتك وبنغلّفها.",
+            "On the way": "بالطريق",
+            "Plan the week": "خطّط للأسبوع",
+            "Shop again": "تسوّق مرة ثانية",
+            "Saved for later": "محفوظ لوقت لاحق",
+            "Saved for later.": "محفوظ لوقت لاحق.",
+            "Your latest shops and their current status.": "آخر طلباتك وحالتها الحالية.",
+            "Nothing saved yet. Tap the heart on any product to keep it here.": "لسه ما حفظت أي منتج. اضغط القلب على أي منتج ليظهر هون.",
+            "Describe a meal or a shop and we will match it to real, in-stock products.": "اكتب الأكلة أو شو بدك تشتري، وبنعرض لك المنتجات المتوفرة.",
+            "Every list you have built, ready to reopen, reuse or add straight to the basket.": "كل قوائمك السابقة جاهزة للمراجعة وإعادة الاستخدام أو الإضافة للسلة.",
+            "Your planning, saved": "قوائمك محفوظة",
+            "Updates": "التحديثات",
+            "Everything in one thread": "كل التحديثات بمكان واحد",
+            "Order progress and store messages, newest first.": "حالة الطلبات ورسائل المتجر، الأحدث أولًا.",
+            "Delivery progress": "حالة التوصيل",
+            "Method": "طريقة الدفع",
+            "Need to change something?": "بدك تعدّل شي؟",
+            "Contact the store with your order number and we will help where we can.": "تواصل مع المتجر واذكر رقم طلبك حتى نقدر نساعدك.",
+            "Updates appear here as the store moves your order along.": "تحديثات الطلب بتظهر هون مع تقدّمه.",
+            "Your order is saved. Delivery tracking will appear here once payment is confirmed.": "طلبك محفوظ. التتبّع بظهر هون بعد تأكيد الدفع.",
+            "This order was cancelled and the items were returned to stock. Any payment already taken is marked for refund.": "تم إلغاء الطلب وإرجاع المنتجات للمخزون. إذا تم تحصيل دفعة، فقد سُجّلت للاسترداد.",
+            "All": "الكل",
+            "Deliver to": "التوصيل إلى",
+            "Filter orders by status": "تصفية الطلبات حسب الحالة",
+            "From basket to door": "من السلة لباب بيتك",
+            "Track a delivery, check what you bought, or reorder a favourite.": "تتبّع التوصيل، راجع مشترياتك، أو اطلبها مرة ثانية.",
+            "A great everyday pick": "خيار مناسب للاستخدام اليومي",
+            "Bought this product?": "اشتريت هالمنتج؟",
+            "Be the first to review this product.": "كن أول من يقيّم هالمنتج.",
+            "Decrease quantity": "تقليل الكمية",
+            "Increase quantity": "زيادة الكمية",
+            "Quantity": "الكمية",
+            "Rating": "التقييم",
+            "Headline": "عنوان التقييم",
+            "Your review": "تقييمك",
+            "What did you like or not like?": "شو عجبك أو ما عجبك؟",
+            "What shoppers say": "آراء المتسوّقين",
+            "Every review is written by a signed-in customer and checked before it appears.": "كل تقييم بيكتبه عميل مسجّل وبيتم مراجعته قبل النشر.",
+            "Goes well with": "مناسب مع",
+            "Talk to us": "احكي معنا",
+            "You might also like": "ممكن يعجبك كمان",
+            "per pack": "للعبوة",
+            "to share your experience.": "حتى تشارك تجربتك.",
+            "A little inspiration": "أفكار للتسوّق",
+            "A rolling shelf of new arrivals, reliable staples and products our shoppers keep coming back to.": "تشكيلة بتتجدّد من المنتجات الجديدة والأساسيات والمفضّلات عند متسوّقينا.",
+            "Discover something for the week.": "اكتشف شي جديد لهالأسبوع.",
+            "Everything here is active and in stock right now.": "كل المنتجات هون متوفرة حاليًا.",
+            "Fresh on the shelf": "وصل حديثًا",
+            "Ideas for your basket": "أفكار لسلتك",
+            "Shop the most popular": "تسوّق الأكثر رواجًا",
+            "How this works": "كيف بتشتغل؟",
+            "Not quite right?": "بدك نتيجة أدق؟",
+            "Add a little more detail — servings, brands or dietary needs — and build a fresh list.": "أضف عدد الأشخاص أو الماركات المفضّلة أو احتياجاتك الغذائية، واعمل قائمة جديدة.",
+            "No AI provider is connected, so this is a local catalogue match. Only real, in-stock products are shown; nothing is invented.": "القائمة مبنية على مطابقة محلية مع كتالوج المتجر، وبتعرض المنتجات المتوفرة.",
+            "Selected products are added to your basket. You can edit quantities before checkout.": "المنتجات المختارة رح تنضاف لسلتك. بتقدر تعدّل الكميات قبل إتمام الطلب.",
+            "Email me a reset link": "أرسل لي رابط إعادة التعيين",
+            "Forgot password": "نسيت كلمة المرور",
+            "Remembered it?": "تذكّرت كلمة المرور؟",
+            "Return to sign in": "ارجع لتسجيل الدخول",
+            "Reset links expire after 60 minutes. If you do not see the email, check your spam folder or contact us at": "رابط إعادة التعيين صالح لمدة ٦٠ دقيقة. إذا ما وصلك الإيميل، افحص البريد غير المرغوب فيه أو تواصل معنا على",
+            "Demo access": "الدخول التجريبي",
+            "Looking after the store?": "بتدير المتجر؟",
+            "Open the admin portal": "افتح بوابة الإدارة",
+            "Shopper": "متسوّق",
+            "Show password": "إظهار كلمة المرور",
+            "Already shopping with us?": "عندك حساب معنا؟",
+            "By joining you agree to our": "بإنشاء الحساب، إنت بتوافق على",
+            "City or neighbourhood": "المدينة أو الحي",
+            "Delivery area": "منطقة التوصيل",
+            "Start your basket": "ابدأ التسوّق",
+            "Use at least 8 characters.": "استخدم ٨ أحرف على الأقل.",
+            "and": "و",
+            "Set a new password": "عيّن كلمة مرور جديدة",
+            "You are resetting the password for": "عم تعيّن كلمة مرور جديدة لـ",
+            "Skip to form": "انتقل للنموذج",
+            "Skip to content": "انتقل للمحتوى",
+            "AI history": "سجل قوائم التسوّق",
+            "Mobile": "قائمة الموبايل",
+            "Primary": "القائمة الرئيسية",
+            "Open menu": "افتح القائمة",
+            "Profile": "الملف الشخصي",
+            "Account": "الحساب",
+            "Breadcrumb": "مسار التنقّل",
+            "Home": "الرئيسية",
+            "Next page": "الصفحة التالية",
+            "Previous page": "الصفحة السابقة",
+            "Page 1": "الصفحة الأولى",
+            "Pagination": "التنقّل بين الصفحات",
+            "Showing": "عرض",
+            "of": "من",
+            "No reviews yet": "لسه ما في تقييمات",
+            "We are here to help": "إحنا هون عشان نساعدك",
+            "Talk to a real person.": "تواصل مع فريق الدعم.",
+            "Best for order and account questions.": "مناسب للاستفسار عن الطلبات والحساب.",
+            "Call during support hours for urgent delivery issues.": "اتصل خلال ساعات الدعم لمشاكل التوصيل المستعجلة.",
+            "Fill in the details and we will route it to the right team.": "عبّي التفاصيل وبنوصل رسالتك للفريق المعني.",
+            "Include your order number if your question is about a delivery.": "اذكر رقم طلبك إذا استفسارك عن التوصيل.",
+            "Order questions, product requests, delivery notes — send a message and we will reply within one working day.": "ابعث لنا استفسارات الطلب أو طلبات المنتجات أو ملاحظات التوصيل، وبنرد خلال يوم عمل.",
+            "Storefront pickup is available on request.": "الاستلام من المتجر متاح عند الطلب.",
+            "Support hours, Amman time": "ساعات الدعم بتوقيت عمّان",
+            "Visit": "زورنا",
+            "We never share your details.": "بياناتك بتضل خاصة.",
+            "Loading": "جاري التحميل",
+            "Dismiss": "إغلاق",
+            "Please check the following:": "يرجى مراجعة التالي:",
+            "Choose a unique password you do not use elsewhere.": "اختَر كلمة مرور خاصة بهذا الحساب.",
+            "Update password": "تحديث كلمة المرور",
+            "Used on your account and pre-filled at checkout where possible.": "بنعرضها بحسابك وبنعبّيها مسبقًا عند إتمام الطلب إذا أمكن.",
+            "You will stay signed in on this device.": "رح تظل مسجّل دخول على هالجهاز.",
+            "Keep your contact details current so orders and updates reach you.": "حدّث معلومات التواصل حتى توصلك الطلبات والتحديثات.",
+            "All rights reserved.": "جميع الحقوق محفوظة.",
+            "The everyday market, intelligently curated.": "أساسيات يومك، مختارة بعناية.",
+            "A calmer way to shop for the things you actually need.": "تسوّق بسهوله كل اللي بتحتاجه.",
+            "Your basket, lists and orders — right where you left them.": "سلتك وقوائمك وطلباتك، كلها بمكان واحد.",
+            "Save your favourites, build smart lists and checkout in a few clicks whenever you are ready.": "احفظ مفضّلاتك، واعمل قوائم تسوّق، وأكمل طلبك بخطوات بسيطة.",
+            "Sign in to reorder favourites, follow deliveries and keep every smart list in one place.": "سجّل دخولك لإعادة طلب مفضّلاتك، وتتبّع التوصيل، وحفظ قوائمك بمكان واحد.",
+            "Personal lists and saved favourites": "قوائمك ومنتجاتك المفضّلة",
+            "Live order tracking from basket to door": "تتبّع الطلب خطوة بخطوة",
+            "Secure account and checkout": "حساب ودفع آمن",
+            "JOIN THE MARKET": "انضم للمتجر",
+
+            "Browse groceries": "تصفّح المنتجات",
+            "Local delivery": "توصيل محلي",
+            "Matched": "متوفر",
+            "Search products": "ابحث عن منتجات",
+            "Describe what you need": "اكتب اسم الأكلة أو المكونات",
+            "Name the dish. We’ll find the ingredients.": "قلّنا شو بدك تطبخ، وإحنا بنجهّز المكونات.",
+            "Tell us the dish. We’ll find its ingredients so you can choose what goes in your basket.": "من المنسف للمقلوبة، بنجهّز لك قائمة المكونات وإنت بتختار شو تضيف للسلة.",
+            "Mansaf": "منسف",
+            "Maqluba": "مقلوبة",
+            "Musakhan": "مسخّن",
+            "Molokhia": "ملوخية",
+            "Popular dishes": "أكلات شائعة",
+            "Dishes": "أكلات",
+            "Example list": "مثال على القائمة",
+            "Lamb, jameed, rice and yogurt": "لحم، جميد، رز ولبن",
+            "Name your dish": "اكتب الأكلة",
+            "Review your ingredients": "راجع المكونات",
+            "Add to your basket": "أضف للسلة",
+            "Selected total": "مجموع المنتجات المختارة",
+            "Choose an alternative": "اختَر بديلاً",
+            "Add all to basket": "أضف كل المختار للسلة",
+            "Fresh groceries": "منتجات طازجة",
+            "Sign in to build your shopping list.": "سجّل دخولك لتجهيز قائمة مشترياتك.",
+            "Fewer servings": "تقليل عدد الأشخاص",
+            "More servings": "زيادة عدد الأشخاص",
+            "Support": "الدعم",
+            "How it works": "كيف بتشتغل؟",
+
             'Live support': 'الدعم المباشر',
             'Store support': 'دعم المتجر',
             'Conversation': 'المحادثة',
@@ -259,6 +476,8 @@
             "Save settings": "حفظ الإعدادات",
             "Save changes": "حفظ التغييرات",
             "Cancel": "إلغاء",
+            "Edit profile": "تعديل المعلومات",
+            "Change password": "تغيير كلمة المرور",
             "Delete": "حذف",
             "Edit": "تعديل",
             "Remove": "إزالة",
@@ -460,16 +679,71 @@
             'All products': 'كل المنتجات', 'New arrival': 'وصل حديثًا', 'Add': 'أضف',
             'Min': 'الأدنى', 'Max': 'الأعلى', 'Newest first': 'الأحدث أولًا'
         };
+        Object.assign(translations, {
+            'Smart assistant': 'المساعد الذكي',
+            'Smart shopping assistant': 'مساعد التسوق الذكي',
+            'Currently unavailable items': 'أصناف غير متوفرة حالياً',
+            'Remove item': 'إزالة المنتج',
+            'Update quantity': 'تحديث الكمية',
+            'items ready for review. Stock is confirmed again at checkout.': 'أصناف جاهزة للمراجعة. نؤكد المخزون مجدداً عند إتمام الشراء.',
+            'Items ready for review:': 'الأصناف الجاهزة للمراجعة:',
+            'Stock is confirmed again at checkout.': 'نؤكد المخزون مجدداً عند إتمام الشراء.',
+            'Empty basket': 'إفراغ السلة',
+            'Secure checkout': 'إتمام شراء آمن',
+            'Arabic': 'العربية',
+            'English': 'الإنجليزية',
+            'Results': 'النتائج',
+            'Smart list': 'قائمة ذكية',
+            'available match': 'خيار متاح',
+            'available matches': 'خيارات متاحة',
+            'Only catalogue products with stock': 'منتجات متوفرة من المتجر فقط',
+            'Quantities capped at available stock': 'الكميات ضمن المخزون المتاح',
+            'Nothing is ordered until checkout': 'لا يتم تأكيد أي طلب قبل إتمام الشراء',
+            'free delivery when you buy items above 25 jod': 'توصيل مجاني للمشتريات فوق 25 ديناراً',
+            'Sunday – Thursday, 9:00 – 18:00': 'الأحد – الخميس، 9:00 – 18:00',
+            'JOD · Amman, Jordan': 'دينار أردني · عمّان، الأردن',
+            'Showing': 'عرض', 'of': 'من',
+            'Filter by aisle, price and availability to find exactly what belongs in your basket.': 'صفّ المنتجات حسب القسم والسعر لتجد ما تحتاجه لسلتك.'
+        });
         var originals = new WeakMap();
         function translateText(text, value) {
             var key = text.trim().replace(/\s+/g, ' ');
             var translated = Object.hasOwn(translations, key) ? translations[key] : null;
+            var options = key.match(/^(\d+) options? from the catalogue$/);
+            var count = key.match(/^([\d,]+) (products?|items?|available matches?|available match)$/);
+            if (count) {
+                var names = {product: 'منتج', products: 'منتجات', item: 'صنف', items: 'أصناف',
+                    'available match': 'خيار متاح', 'available matches': 'خيارات متاحة'};
+                translated = count[1] + ' ' + names[count[2]];
+            }
+            if (!translated && key.endsWith('All rights reserved.')) {
+                translated = key.replace('All rights reserved.', 'جميع الحقوق محفوظة.');
+            }
+            if (options) translated = options[1] === '1' ? 'خيار واحد من المتجر' : options[1] + ' خيارات من المتجر';
+            var showing = key.match(/^Showing ([\d,]+) of ([\d,]+)$/);
+            if (showing) translated = 'عرض ' + showing[1] + ' من ' + showing[2];
+            var stock = key.match(/^Only (\d+) left(?: in stock)?$/);
+            if (stock) translated = 'متبقي ' + stock[1] + ' فقط';
+            var range = key.match(/^Showing ([\d,]+)[–-]([\d,]+) of ([\d,]+)$/);
+            if (range) translated = 'عرض ' + range[1] + '–' + range[2] + ' من ' + range[3];
+            var include = key.match(/^Include (.+)$/);
+            if (include) translated = 'تضمين ' + include[1];
+            var basket = key.match(/^(Basket|Wishlist) \((\d+) items?\)$/);
+            if (basket) translated = (basket[1] === 'Basket' ? 'السلة' : 'المفضلة') + ' (' + basket[2] + ')';
+            var page = key.match(/^Page (\d+)$/);
+            if (page) translated = 'الصفحة ' + page[1];
+            var quantityLabel = key.match(/^(Decrease quantity for|Increase quantity for|Quantity for) (.+)$/);
+            if (quantityLabel) translated = ({'Decrease quantity for': 'تقليل كمية', 'Increase quantity for': 'زيادة كمية', 'Quantity for': 'كمية'})[quantityLabel[1]] + ' ' + quantityLabel[2];
+            var unitPrice = key.match(/^([\d.,]+) (\w+) each$/);
+            if (unitPrice) translated = unitPrice[1] + ' ' + unitPrice[2] + ' للعبوة';
             return value === 'ar' && translated ? text.replace(text.trim(), translated) : text;
         }
         function applyLanguage(value) {
             root.lang = value;
             root.dir = value === 'ar' ? 'rtl' : 'ltr';
             root.dataset.language = value;
+            var toggle = document.querySelector('[data-language-toggle]');
+            if (toggle && toggle.textContent !== (value === 'ar' ? 'EN' : 'AR')) toggle.textContent = value === 'ar' ? 'EN' : 'AR';
             var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
             while (walker.nextNode()) {
                 var node = walker.currentNode;
@@ -488,6 +762,7 @@
                 if (element.textContent !== text) element.textContent = text;
             });
             document.querySelectorAll('[placeholder], [aria-label], [title]').forEach(function (element) {
+                if (element.closest('[translate="no"]')) return;
                 ['placeholder', 'aria-label', 'title'].forEach(function (attribute) {
                     var original = element.getAttribute(attribute);
                     if (original === null) return;
@@ -499,21 +774,33 @@
             });
         }
         if (language) {
-            language.value = localStorage.getItem('smartcommerce-language') || 'en';
+            language.value = root.lang === 'ar' ? 'ar' : 'en';
+            document.querySelector('[data-language-toggle]')?.addEventListener('click', function () {
+                language.value = language.value === 'ar' ? 'en' : 'ar';
+                language.dispatchEvent(new Event('change'));
+            });
             applyLanguage(language.value);
             new MutationObserver(function (changes) {
                 if (changes.some(function (change) { return change.addedNodes.length; })) applyLanguage(language.value);
             }).observe(document.body, { childList: true, subtree: true });
             language.addEventListener('change', function () {
-                localStorage.setItem('smartcommerce-language', language.value);
+                try { localStorage.setItem('smartcommerce-language', language.value); } catch (error) {}
+                document.cookie = 'smartcommerce-language=' + language.value + '; path=/; max-age=31536000; SameSite=Lax';
+                applyLanguage(language.value);
+                window.dispatchEvent(new CustomEvent('smartcommerce:language', { detail: language.value }));
+                window.dispatchEvent(new Event('smartcommerce:before-language-reload'));
+                location.reload();
+            });
+            window.addEventListener('smartcommerce:language', function (event) {
+                language.value = event.detail === 'ar' ? 'ar' : 'en';
                 applyLanguage(language.value);
             });
         }
         if (theme) {
-            theme.value = localStorage.getItem('smartcommerce-theme') || 'light';
+            theme.value = root.dataset.theme === 'dark' ? 'dark' : 'light';
             root.dataset.theme = theme.value;
             theme.addEventListener('change', function () {
-                localStorage.setItem('smartcommerce-theme', theme.value);
+                try { localStorage.setItem('smartcommerce-theme', theme.value); } catch (error) {}
                 root.dataset.theme = theme.value;
             });
         }
@@ -580,8 +867,21 @@
                 var show = input.type === 'password';
                 input.type = show ? 'text' : 'password';
                 button.classList.toggle('is-visible', show);
+                var passwordIcon = button.querySelector('svg');
+                var passwordSymbol = passwordIcon?.querySelector('use');
+                if (passwordSymbol) {
+                    var iconName = show ? 'eye-off' : 'eye';
+                    passwordSymbol.setAttribute('href', passwordSymbol.getAttribute('href').split('#')[0] + '#' + iconName);
+                    passwordIcon.setAttribute('data-icon', iconName);
+                    passwordIcon.classList.remove('icon--eye', 'icon--eye-off');
+                    passwordIcon.classList.add('icon--' + iconName);
+                }
                 button.setAttribute('aria-pressed', show ? 'true' : 'false');
-                button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                var label = show ? 'Hide password' : 'Show password';
+                button.setAttribute('data-original-aria-label', label);
+                button.setAttribute('aria-label', document.documentElement.lang === 'ar'
+                    ? (show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور')
+                    : label);
                 focusElement(input);
                 try {
                     input.setSelectionRange(input.value.length, input.value.length);
@@ -710,24 +1010,6 @@
     }
 
     /* --------------------------------------------------------------------- */
-    /* Confirmation prompts                                                  */
-    /* --------------------------------------------------------------------- */
-
-    function initConfirmations() {
-        document.addEventListener('submit', function (event) {
-            var form = event.target;
-            var message = form.getAttribute && form.getAttribute('data-confirm');
-
-            if (!message || event.defaultPrevented) return;
-
-            if (!window.confirm(message)) {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-            }
-        }, true);
-    }
-
-    /* --------------------------------------------------------------------- */
     /* Page progress + double-submit protection                              */
     /* --------------------------------------------------------------------- */
 
@@ -823,7 +1105,6 @@
         initPasswordToggles();
         initQuantitySteppers();
         initImagePreviews();
-        initConfirmations();
         initPageProgress();
     }
 

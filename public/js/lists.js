@@ -37,7 +37,9 @@ async function loadList(url, region, updateHistory) {
     focusTarget.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   } catch (exception) {
     if (exception.name !== 'AbortError' && requestNumber === listRequestNumber && error) {
-      error.textContent = 'We couldn’t load those items. Your current results are still here. Please try again.';
+      error.textContent = document.documentElement?.lang === 'ar'
+        ? 'تعذر تحميل المنتجات. نتائجك الحالية محفوظة. حاول مجدداً.'
+        : 'We couldn’t load those items. Your current results are still here. Please try again.';
       error.hidden = false;
     }
   } finally {

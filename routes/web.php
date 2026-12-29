@@ -15,6 +15,8 @@ use App\Http\Controllers\User\ReviewController;
 use App\Http\Controllers\User\SmartListController;
 use App\Http\Controllers\User\WishlistController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\V1\CatalogController;
+use App\Http\Middleware\SetApiLocale;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,10 +25,43 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::view('/ai-shop', 'user.home-react')->name('ai.page');
+Route::prefix('api/v1')->middleware(SetApiLocale::class)->group(function () {
+    Route::post('admin/translations/draft', \App\Http\Controllers\Api\V1\TranslationController::class)
+        ->middleware(['auth:sanctum', 'admin', 'throttle:10,1']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('session', fn (\Illuminate\Http\Request $request) => $request->user()->only(['id', 'name', 'email', 'role']));
+        Route::get('wishlist', [WishlistController::class, 'index']);
+        Route::post('wishlist', [WishlistController::class, 'store']);
+        Route::delete('wishlist/{id}', [WishlistController::class, 'destroy']);
+        Route::get('orders', [OrderController::class, 'index']);
+        Route::get('orders/{id}', [OrderController::class, 'show'])->whereNumber('id');
+        Route::patch('orders/{order}/cancel', [OrderController::class, 'cancel']);
+        Route::middleware('can:place-orders')->controller(CartController::class)->group(function () {
+            Route::get('cart', 'index');
+            Route::post('cart/add', 'add');
+            Route::patch('cart/items/{id}', 'update');
+            Route::delete('cart/remove/{id}', 'remove');
+            Route::delete('cart', 'clear');
+        });
+    });
+    Route::middleware('auth:sanctum')->controller(\App\Http\Controllers\SupportChatController::class)->group(function () {
+        Route::get('support-chat', 'customer');
+        Route::post('support-chat', 'customer')->middleware('throttle:30,1');
+        Route::get('admin/support-chat/{customer?}', 'admin')->whereNumber('customer')->middleware('admin');
+        Route::post('admin/support-chat/{customer}', 'admin')->whereNumber('customer')->middleware(['admin', 'throttle:60,1']);
+    });
+    Route::get('/bootstrap', [CatalogController::class, 'bootstrap']);
+    Route::get('/home', [CatalogController::class, 'home']);
+    Route::get('/categories', [CatalogController::class, 'categories']);
+    Route::get('/products', [CatalogController::class, 'products']);
+    Route::get('/products/{product}', [CatalogController::class, 'product'])->whereNumber('product');
+    Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1');
+});
 Route::post('/stripe/webhook', [\App\Http\Controllers\StripeController::class, 'webhook'])->name('stripe.webhook');
 Route::post('/orders/{order}/pay', [\App\Http\Controllers\StripeController::class, 'retry'])->middleware(['auth', 'can:place-orders', 'throttle:5,1'])->name('orders.pay');
 Route::get('/browse', [ProductController::class, 'index'])->name('browse');
-Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+Route::redirect('/categories', '/#categories')->name('categories.index');
 Route::get('/category/{category:slug}', [ProductController::class, 'category'])->name('category.show');
 Route::get('/products', [ProductController::class, 'search'])->name('products');
 Route::get('/product/{id}', [ProductController::class, 'show'])->whereNumber('id')->name('product');

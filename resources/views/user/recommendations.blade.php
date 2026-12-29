@@ -14,7 +14,7 @@
                 <p>A rolling shelf of new arrivals, reliable staples and products our shoppers keep coming back to.</p>
                 <div class="hero-actions">
                     <a class="button button-primary" href="{{ route('browse', ['sort' => 'popular']) }}">Shop the most popular</a>
-                    <a class="button button-ghost" href="{{ route('home') }}#smart-list-title">Build a smart list</a>
+                    <a class="button button-ghost" href="{{ route('ai.page') }}">Build a smart list</a>
                 </div>
             </div>
             <div class="discover-art" aria-hidden="true">
@@ -24,7 +24,7 @@
 
         <div class="discover-chips">
             @foreach($categories as $category)
-                <a class="chip" href="{{ route('category.show', $category) }}">@include('components.icon', ['name' => $category->iconName(), 'size' => 15]) {{ $category->name }}</a>
+                <a class="chip" href="{{ route('category.show', $category) }}">@include('components.icon', ['name' => $category->iconName(), 'size' => 15]) {{ $category->localizedValue('name', app()->getLocale()) }}</a>
             @endforeach
         </div>
 

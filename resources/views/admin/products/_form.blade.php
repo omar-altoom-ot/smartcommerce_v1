@@ -47,6 +47,7 @@
                     <textarea class="textarea" id="detail" name="detail" rows="5" maxlength="5000" placeholder="Pack size, origin, or what makes this product useful.">{{ old('detail', $product->detail ?? '') }}</textarea>
                     @error('detail')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
+                @include('components.catalog-editor', ['entity' => $editing ? $product : null, 'type' => 'product'])
             </section>
 
             <section class="admin-card" aria-labelledby="product-image-title">

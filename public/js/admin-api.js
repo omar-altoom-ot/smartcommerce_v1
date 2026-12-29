@@ -1,4 +1,5 @@
 document.addEventListener('submit', async (event) => {
+    if (event.defaultPrevented) return;
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !new URL(form.action).pathname.startsWith('/api/admin/')) return;
 

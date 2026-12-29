@@ -46,7 +46,7 @@
                                 @method('patch')
                                 <button class="button button-secondary button-sm" type="submit">{{ $message->is_read ? 'Mark unread' : 'Mark read' }}</button>
                             </form>
-                            <form method="post" action="{{ route('api.admin.messages.destroy', $message) }}" onsubmit="return confirm('Delete this message permanently?')">
+                            <form method="post" action="{{ route('api.admin.messages.destroy', $message) }}" onsubmit="return false" data-confirm-key="deleteMessage">
                                 @csrf
                                 @method('delete')
                                 <button class="icon-link icon-link-danger" type="submit" aria-label="Delete message">@include('components.icon', ['name' => 'trash', 'size' => 16])</button>

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\ContactMessage;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\User;
@@ -50,12 +49,6 @@ class AdminDashboardController extends AdminController
             'recentOrders' => Order::with('user')->withCount('items')->latest()->limit(6)->get(),
             'pendingReviews' => Review::with(['product', 'user'])->where('is_approved', false)->latest()->limit(4)->get(),
             'messages' => ContactMessage::where('is_read', false)->latest()->limit(4)->get(),
-            'topProducts' => OrderItem::query()
-                ->selectRaw('product_name, sum(quantity) as sold, sum(line_total) as revenue')
-                ->groupBy('product_name')
-                ->orderByDesc('sold')
-                ->limit(5)
-                ->get(),
             'chart' => $chart,
             'maxRevenue' => $maxRevenue,
         ]);

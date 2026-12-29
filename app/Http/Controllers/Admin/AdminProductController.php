@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class AdminProductController extends AdminController
@@ -57,7 +58,12 @@ class AdminProductController extends AdminController
         $data['is_featured'] = $request->boolean('is_featured');
         $data['image_url'] = $this->resolveImage($request) ?? ($data['image_url'] ?? null);
 
-        Product::create($data);
+        $translations = $data['translations'] ?? [];
+        unset($data['translations']);
+        DB::transaction(function () use ($data, $translations) {
+            $product = Product::create($data);
+            $this->saveTranslations($product, $translations);
+        });
 
         return response()->json($this->savedData('Product published successfully.', 'admin.products'));
     }
@@ -65,7 +71,7 @@ class AdminProductController extends AdminController
     public function edit(Product $product)
     {
         return $this->page('admin.products.edit', [
-            'product' => $product,
+            'product' => $product->load('translations'),
             'categories' => Category::orderBy('name')->get(),
         ]);
     }
@@ -83,6 +89,7 @@ class AdminProductController extends AdminController
             'image' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'is_featured' => ['sometimes', 'boolean'],
             'remove_image' => ['sometimes', 'boolean'],
+            ...$this->translationRules(),
         ]);
 
         $newImage = $this->resolveImage($request);
@@ -113,7 +120,12 @@ class AdminProductController extends AdminController
             $data['slug'] = Str::slug($data['name']).'-'.Str::lower(Str::random(8));
         }
 
-        $product->update($data);
+        $translations = $data['translations'] ?? [];
+        unset($data['translations']);
+        DB::transaction(function () use ($product, $data, $translations) {
+            $product->update($data);
+            $this->saveTranslations($product, $translations);
+        });
 
         return response()->json($this->savedData('Product updated.', 'admin.products'));
     }
@@ -141,7 +153,34 @@ class AdminProductController extends AdminController
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'is_active' => ['nullable', 'boolean'],
             'is_featured' => ['nullable', 'boolean'],
+            ...$this->translationRules(),
         ];
+    }
+
+    private function translationRules(): array
+    {
+        return [
+            'translations' => ['sometimes', 'array'],
+            'translations.en' => ['sometimes', 'array'],
+            'translations.en.name' => ['nullable', 'required_with:translations.en.detail', 'string', 'max:180'],
+            'translations.en.detail' => ['nullable', 'string', 'max:5000'],
+            'translations.ar' => ['sometimes', 'array'],
+            'translations.ar.name' => ['nullable', 'required_with:translations.ar.detail', 'string', 'max:180'],
+            'translations.ar.detail' => ['nullable', 'string', 'max:5000'],
+        ];
+    }
+
+    private function saveTranslations(Product $product, array $translations): void
+    {
+        foreach (['en', 'ar'] as $locale) {
+            $values = $translations[$locale] ?? [];
+            if (filled($values['name'] ?? null)) {
+                $product->translations()->updateOrCreate(['locale' => $locale], [
+                    'name' => trim($values['name']),
+                    'detail' => $values['detail'] ?? null,
+                ]);
+            }
+        }
     }
 
     private function resolveImage(Request $request): ?string

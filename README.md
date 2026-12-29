@@ -1,5 +1,35 @@
 # SmartCommerce
 
+React also powers customer and administrator support threads, destructive action dialogs and the bilingual catalog editor. Draft generation uses the existing server-side OPENROUTER_API_KEY. Review the preview and save the parent form to persist it. An empty language section preserves existing translations.
+
+For a homepage fallback, route GET / to HomeController::legacyIndex and restore the home entry in the dishes.js condition in layouts/user.blade.php. Keep both translation tables when reverting code. Restore dumps only into a separate database for comparison before switching connections.
+
+## React migration status (December 2026)
+
+The landing page now mounts React from `resources/js/app.jsx`, while the existing Laravel Blade pages still serve browsing, checkout, accounts, support, and administration. React Router, Axios, Context, and i18next are installed. The landing page fetches categories and products from the same-origin `/api/v1` catalog API. This is a progressive migration; the frontend is **not yet fully migrated**.
+
+Use PHP 8.4.15 from WampServer for Artisan and Composer. The default CLI PHP 8.3.36 is too old for the installed dependencies. On this Windows workstation:
+
+```powershell
+rtk proxy npm install
+rtk proxy npm run dev
+rtk proxy npm run build
+rtk proxy npm run test:frontend
+rtk proxy C:\wamp64\bin\php\php8.4.15\php.exe artisan test
+```
+
+Before adding translation tables to another MySQL environment, verify the connection, make a dump, then run the incremental migration and backfill:
+
+```powershell
+rtk proxy C:\wamp64\bin\php\php8.4.15\php.exe artisan migrate:status
+rtk proxy C:\wamp64\bin\php\php8.4.15\php.exe artisan smartcommerce:backup-database
+rtk proxy C:\wamp64\bin\php\php8.4.15\php.exe artisan migrate
+rtk proxy C:\wamp64\bin\php\php8.4.15\php.exe artisan smartcommerce:backfill-catalog --dry-run
+rtk proxy C:\wamp64\bin\php\php8.4.15\php.exe artisan smartcommerce:backfill-catalog
+```
+
+The backup command uses `MYSQLDUMP_BINARY` if WampServer is installed in another location. Dumps live under `storage/app/private/backups/` and are excluded from Git. The backfill copies only names with a clear Arabic or Latin script into the corresponding locale row. It does not translate missing languages or replace reviewed translations. See [API v1 documentation](docs/api-v1.md).
+
 متجر بقالة باستخدام Laravel 12 وHTML/CSS/JavaScript بدون frontend framework.
 
 ## تنظيم الكود
@@ -7,7 +37,7 @@
 - `app/Models`: الجداول والعلاقات باستخدام Eloquent.
 - `app/Http/Controllers/User`: المتجر، الكارت، الطلبات، المفضلة والبروفايل.
 - `app/Http/Controllers/Admin`: المنتجات، المخزون، التصنيفات، الطلبات والعملاء.
-- `app/Services/GeminiService.php`: طلب HTTP لـGemini وتحليل الرد.
+- `app/Services/OpenRouterService.php`: إرسال طلب Smart List إلى OpenRouter والتحقق من الرد.
 - `resources/views/layouts`: قالب مشترك للمتجر وقالب للأدمن. حالياً التنقل بواسطة Laravel وBlade، وليس SPA.
 - `public/css/pages` و`public/js/pages`: ملفات الصفحات المنفصلة، مع تنسيقات مشتركة في commerce.css.
 
@@ -22,23 +52,20 @@
 7. أنشئ الأدمن عبر `php artisan app:create-admin`. الأمر يسأل عن الاسم والإيميل وكلمة المرور بشكل مخفي؛ لا توجد كلمة مرور افتراضية.
 8. شغّل `php artisan serve --host=127.0.0.1 --port=8026` ثم افتح http://127.0.0.1:8026.
 
-## إعداد Gemini
+## إعداد OpenRouter
 
-1. انسخ المفتاح من [Google AI Studio](https://aistudio.google.com/apikey).
-2. ضعه في `.env` على النحو التالي، ثم نفّذ `php artisan config:clear`:
+1. أنشئ مفتاح API في [OpenRouter](https://openrouter.ai/settings/keys).
+2. أضف المفتاح إلى `.env` ثم نفّذ `php artisan config:clear`. تستخدم Smart List المسار المجاني `openrouter/free`.
 
 ```dotenv
-GEMINI_API_KEY=your_ai_studio_api_key
-GEMINI_MODEL=gemini-2.5-flash
+OPENROUTER_API_KEY=
+OPENROUTER_TIMEOUT=90
+OPENROUTER_MAX_CATALOG=100
 ```
 
-`GEMINI_MODEL` اختياري؛ القيمة الافتراضية هي `gemini-2.5-flash`. الخيارات الاختيارية `GEMINI_TIMEOUT` و`GEMINI_MAX_CATALOG` و`GEMINI_MAX_RESULTS` و`GEMINI_RATE_LIMIT_PER_MINUTE` موجودة في الملفات المحلية `.env` و`.env.example`.
+تستخدم Smart List واجهة OpenRouter Chat Completions مع وضع JSON. يرسل Laravel نص الطلب وبيانات المنتجات المتاحة إلى OpenRouter ويستخدم أسعار قاعدة البيانات بعد التحقق من الرد. إذا احتاجت الوصفة عدد أشخاص، يظهر سؤال قبل النتائج.
 
-التكامل يستخدم generateContent مع JSON responseSchema. يُرسل وصف الطلب وكتالوج المنتجات المتاحة فقط، دون بيانات الحساب أو العنوان. السيرفر يتحقق من الرد ويستخدم أسعار قاعدة البيانات؛ لا يقبل أسعاراً من AI أو المتصفح. إذا احتاجت الطبخة عدد أشخاص يظهر سؤال قبل النتائج. الخيارات غير المطابقة أو النافدة لا تظهر. يستطيع الزائر إنشاء قائمة، ويحتاج تسجيل الدخول لإضافتها للكارت. القوائم الخاصة لا تفتح لمستخدم آخر.
-
-حد النسخة الحالية 500 منتج متاح لكل طلب AI، و100 نتيجة، و10 طلبات توليد في الدقيقة. إذا زاد الكتالوج عن الحد يظهر تنبيه بدل إسقاط منتجات بصمت. الاتصال الحقيقي يحتاج إعدادات الحساب؛ الاختبارات تحاكي الردود ولا تستهلك الرصيد.
-
-مراجع التكامل: [generateContent](https://ai.google.dev/api/generate-content) و[Structured output](https://ai.google.dev/gemini-api/docs/structured-output).
+عند ترك `OPENROUTER_API_KEY` فارغًا، تعمل المطابقة التجريبية المحلية. [تفاصيل المسار المجاني](https://openrouter.ai/openrouter/free)
 
 ## دورة الشراء
 
@@ -65,7 +92,7 @@ GEMINI_MODEL=gemini-2.5-flash
 
 `php artisan test`
 
-قاعدة الاختبار SQLite بالذاكرة، منفصلة عن قاعدة المشروع. تغطي الصلاحيات، ملكية البيانات، حدود المخزون، snapshots، التراجع عند الفشل، المفضلة، Gemini المحاكى واستعادة كلمة المرور. اختبارات الأقفال المتزامنة وقيود CHECK على MySQL تحتاج بيئة MySQL منفصلة قبل النشر.
+قاعدة الاختبار SQLite بالذاكرة، منفصلة عن قاعدة المشروع. تغطي الصلاحيات، ملكية البيانات، حدود المخزون، snapshots، التراجع عند الفشل، المفضلة، OpenRouter المحاكى واستعادة كلمة المرور. اختبارات الأقفال المتزامنة وقيود CHECK على MySQL تحتاج بيئة MySQL منفصلة قبل النشر.
 
 ## معاينة الفرونت والبيانات التجريبية
 

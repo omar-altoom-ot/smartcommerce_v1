@@ -30,5 +30,9 @@ class SupportChatTest extends TestCase
 
         $this->actingAs($customer)->getJson('/support-chat')->assertJsonPath('1.body', 'How can we help?');
         $this->actingAs($anotherCustomer)->getJson('/support-chat')->assertExactJson([]);
+        $this->getJson('/api/v1/support-chat?customer_id='.$customer->id)->assertExactJson([]);
+        $this->getJson('/api/v1/admin/support-chat/'.$customer->id)->assertForbidden();
+        $this->actingAs($customer)->getJson('/api/v1/support-chat?after=1')->assertJsonCount(1)->assertJsonPath('0.body', 'How can we help?');
+        $this->actingAs($admin)->getJson('/api/v1/admin/support-chat/'.$customer->id)->assertJsonCount(2);
     }
 }

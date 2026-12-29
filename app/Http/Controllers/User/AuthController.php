@@ -13,8 +13,11 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showLogin(Request $request)
     {
+        if ($request->query('from') === 'assistant') {
+            $request->session()->put('url.intended', route('ai.page'));
+        }
         return view('auth.login');
     }
 

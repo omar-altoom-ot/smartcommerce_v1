@@ -16,7 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->validateCsrfTokens(except: ['stripe/webhook']);
         $middleware->alias(['admin' => AdminMiddleware::class]);
-        $middleware->web(append: [ShareStorefrontData::class]);
+        $middleware->encryptCookies(except: ['smartcommerce-language']);
+        $middleware->web(append: [\App\Http\Middleware\SetStorefrontLocale::class, ShareStorefrontData::class]);
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()->isAdmin()
             ? route('admin.dashboard')
             : route('dashboard'));

@@ -1,5 +1,7 @@
 @extends('layouts.user')
 
+@section('body-class', 'account-page')
+
 @section('title', 'Updates')
 @section('meta_description', 'Order and delivery updates for your SmartCommerce account.')
 

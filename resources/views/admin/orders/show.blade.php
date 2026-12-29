@@ -114,18 +114,6 @@
                             @error('status')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
 
-                        <div class="form-field">
-                            <label class="field-label" for="payment_status">Payment status <span class="field-hint">optional override</span></label>
-                            <select class="select" id="payment_status" name="payment_status">
-                                <option value="">Keep current ({{ $order->paymentLabel() }})</option>
-                                <option value="pending">Pending</option>
-                                <option value="paid">Paid</option>
-                                <option value="failed">Failed</option>
-                                <option value="refunded">Refunded</option>
-                            </select>
-                            @error('payment_status')<span class="field-error">{{ $message }}</span>@enderror
-                        </div>
-
                         <p class="admin-form-note">Cancelling restores stock once. Paid orders are marked for refund.</p>
                         <button class="button button-primary button-block" type="submit">Apply update</button>
                     </form>

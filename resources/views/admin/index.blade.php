@@ -74,30 +74,48 @@
             </div>
         </section>
 
-        <section class="admin-card" aria-labelledby="top-products-title">
+        <section class="admin-card" aria-labelledby="attention-title">
             <div class="admin-card-head">
                 <div>
-                    <h2 id="top-products-title">Top products</h2>
-                    <p>By units sold across all orders.</p>
+                    <h2 id="attention-title">Needs attention</h2>
+                    <p>Stock and moderation queue.</p>
                 </div>
             </div>
 
-            @forelse($topProducts as $product)
-                <div class="rank-row">
-                    <span class="rank-number">{{ $loop->iteration }}</span>
-                    <div class="rank-body">
-                        <strong>{{ $product->product_name }}</strong>
-                        <span>{{ number_format($product->sold) }} sold</span>
+            <div class="attention-list">
+                <a class="attention-row" href="{{ route('admin.products', ['status' => 'low']) }}">
+                    <span class="attention-icon attention-warn">@include('components.icon', ['name' => 'box', 'size' => 17])</span>
+                    <div><strong>{{ $lowStockCount }} low-stock products</strong><span>At or below five units</span></div>
+                    @include('components.icon', ['name' => 'chevron-right', 'size' => 16])
+                </a>
+                <a class="attention-row" href="{{ route('admin.reviews', ['status' => 'pending']) }}">
+                    <span class="attention-icon">@include('components.icon', ['name' => 'review', 'size' => 17])</span>
+                    <div><strong>{{ $pendingReviewCount }} reviews waiting</strong><span>Approve or hide submissions</span></div>
+                    @include('components.icon', ['name' => 'chevron-right', 'size' => 16])
+                </a>
+                <a class="attention-row" href="{{ route('admin.messages', ['status' => 'unread']) }}">
+                    <span class="attention-icon">@include('components.icon', ['name' => 'message', 'size' => 17])</span>
+                    <div><strong>{{ $unreadMessageCount }} unread messages</strong><span>From the contact form</span></div>
+                    @include('components.icon', ['name' => 'chevron-right', 'size' => 16])
+                </a>
+            </div>
+
+            <h3 class="attention-subtitle">Low stock</h3>
+            @forelse($lowStock as $product)
+                <div class="stock-row">
+                    <div>
+                        <strong>{{ $product->name }}</strong>
+                        <span>{{ $product->category?->name ?? 'Uncategorised' }}</span>
                     </div>
-                    <span class="rank-value">{{ number_format((float) $product->revenue, 2) }} {{ $store['currency'] }}</span>
+                    <span class="stock-count {{ $product->stock < 1 ? 'is-out' : '' }}">{{ $product->stock < 1 ? 'Out of stock' : $product->stock . ' left' }}</span>
                 </div>
             @empty
-                <p class="muted">No sales recorded yet.</p>
+                <p class="muted">All active products are comfortably in stock.</p>
             @endforelse
         </section>
     </div>
 
-    <div class="admin-dashboard-grid admin-dashboard-grid-wide">
+    <div class="admin-dashboard-grid admin-dashboard-grid-full">
         <section class="admin-card" aria-labelledby="recent-orders-title">
             <div class="admin-card-head">
                 <div>
@@ -128,45 +146,7 @@
             </div>
         </section>
 
-        <section class="admin-card" aria-labelledby="attention-title">
-            <div class="admin-card-head">
-                <div>
-                    <h2 id="attention-title">Needs attention</h2>
-                    <p>Stock and moderation queue.</p>
-                </div>
-            </div>
 
-            <div class="attention-list">
-                <a class="attention-row" href="{{ route('admin.products', ['status' => 'low']) }}">
-                    <span class="attention-icon attention-warn">@include('components.icon', ['name' => 'box', 'size' => 17])</span>
-                    <div><strong>{{ $lowStockCount }} low-stock products</strong><span>At or below five units</span></div>
-                    @include('components.icon', ['name' => 'chevron-right', 'size' => 16])
-                </a>
-                <a class="attention-row" href="{{ route('admin.reviews', ['status' => 'pending']) }}">
-                    <span class="attention-icon">@include('components.icon', ['name' => 'star', 'size' => 17])</span>
-                    <div><strong>{{ $pendingReviewCount }} reviews waiting</strong><span>Approve or hide submissions</span></div>
-                    @include('components.icon', ['name' => 'chevron-right', 'size' => 16])
-                </a>
-                <a class="attention-row" href="{{ route('admin.messages', ['status' => 'unread']) }}">
-                    <span class="attention-icon">@include('components.icon', ['name' => 'message', 'size' => 17])</span>
-                    <div><strong>{{ $unreadMessageCount }} unread messages</strong><span>From the contact form</span></div>
-                    @include('components.icon', ['name' => 'chevron-right', 'size' => 16])
-                </a>
-            </div>
-
-            <h3 class="attention-subtitle">Low stock</h3>
-            @forelse($lowStock as $product)
-                <div class="stock-row">
-                    <div>
-                        <strong>{{ $product->name }}</strong>
-                        <span>{{ $product->category?->name ?? 'Uncategorised' }}</span>
-                    </div>
-                    <span class="stock-count {{ $product->stock < 1 ? 'is-out' : '' }}">{{ $product->stock }} left</span>
-                </div>
-            @empty
-                <p class="muted">All active products are comfortably in stock.</p>
-            @endforelse
-        </section>
     </div>
 
     <div class="admin-dashboard-grid">

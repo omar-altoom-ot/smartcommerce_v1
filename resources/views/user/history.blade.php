@@ -1,5 +1,7 @@
 @extends('layouts.user')
 
+@section('body-class', 'account-page')
+
 @section('title', 'Smart list history')
 @section('meta_description', 'Your saved smart shopping lists and their catalogue matches.')
 
@@ -13,7 +15,7 @@
                 <h1>Smart list history</h1>
                 <p>Every list you have built, ready to reopen, reuse or add straight to the basket.</p>
             </div>
-            <a class="button button-primary" href="{{ route('home') }}#smart-list-title">@include('components.icon', ['name' => 'plus', 'size' => 16]) New smart list</a>
+            <a class="button button-primary" href="{{ route('ai.page') }}">@include('components.icon', ['name' => 'plus', 'size' => 16]) New smart list</a>
         </header>
 
         @include('components.account-nav')
@@ -23,8 +25,8 @@
                 @include('components.empty-state', [
                     'icon' => 'spark',
                     'title' => 'No smart lists yet',
-                    'text' => 'Describe a meal or a weekly shop on the home page and we will match it to the catalogue.',
-                    'actionUrl' => route('home'),
+                    'text' => 'Describe a meal or a weekly shop with the smart assistant and we will match it to the catalogue.',
+                    'actionUrl' => route('ai.page'),
                     'actionLabel' => 'Build your first list',
                 ])
             @else

@@ -51,7 +51,6 @@ class EngagementTest extends TestCase
             '/',
             '/browse',
             '/browse?search=rice&sort=price_asc',
-            '/categories',
             '/category/'.$category->slug,
             '/products?sort=name',
             '/product/'.$product->id,
@@ -65,8 +64,10 @@ class EngagementTest extends TestCase
             $this->get($url)->assertOk();
         }
 
+        $this->get('/categories')->assertRedirect('/#categories');
+
         $this->get('/product/999999')->assertNotFound();
-        $this->get('/results')->assertRedirect('/');
+        $this->get('/results')->assertRedirect('/ai-shop');
     }
 
     public function test_customer_account_pages_render_for_the_signed_in_shopper(): void
@@ -116,10 +117,10 @@ class EngagementTest extends TestCase
         $admin = $this->admin();
 
         $this->actingAs($admin)->get('/admin/messages')->assertOk()->assertSee('Delivery question');
-        $this->patch('/admin/messages/'.$message->id.'/toggle')->assertRedirect();
+        $this->patchJson('/api/admin/messages/'.$message->id.'/toggle')->assertOk();
         $this->assertTrue($message->fresh()->is_read);
 
-        $this->delete('/admin/messages/'.$message->id)->assertRedirect();
+        $this->deleteJson('/api/admin/messages/'.$message->id)->assertOk();
         $this->assertDatabaseMissing('contact_messages', ['id' => $message->id]);
     }
 
@@ -147,7 +148,7 @@ class EngagementTest extends TestCase
         $this->assertDatabaseCount('reviews', 1);
         $this->assertSame(4, $review->fresh()->rating);
 
-        $this->actingAs($this->admin())->patch('/admin/reviews/'.$review->id.'/toggle')->assertRedirect();
+        $this->actingAs($this->admin())->patchJson('/api/admin/reviews/'.$review->id.'/toggle')->assertOk();
 
         $this->assertTrue($review->fresh()->is_approved);
         $this->get('/product/'.$product->id)->assertOk()->assertSee('class="review-card"', false)->assertSee('Updated title');
@@ -175,7 +176,7 @@ class EngagementTest extends TestCase
             'order_prefix' => 'GB',
         ];
 
-        $this->patch('/admin/settings', $payload)->assertRedirect()->assertSessionHas('success');
+        $this->patchJson('/api/admin/settings', $payload)->assertOk();
 
         $this->assertDatabaseHas('store_settings', ['key' => 'name', 'value' => 'Green Basket']);
         $this->assertDatabaseHas('store_settings', ['key' => 'currency', 'value' => 'USD']);
@@ -189,7 +190,7 @@ class EngagementTest extends TestCase
         $admin = $this->admin();
         $category = Category::create(['name' => 'Pantry', 'slug' => 'pantry']);
 
-        $this->actingAs($admin)->post('/admin/products', [
+        $this->actingAs($admin)->postJson('/api/admin/products', [
             'name' => 'Steel cut oats',
             'category_id' => $category->id,
             'price' => '7.50',
@@ -197,7 +198,7 @@ class EngagementTest extends TestCase
             'detail' => 'Whole grain oats for a slow breakfast.',
             'is_active' => '1',
             'is_featured' => '1',
-        ])->assertRedirect('/admin/products')->assertSessionHas('success');
+        ])->assertOk();
 
         $product = Product::where('name', 'Steel cut oats')->firstOrFail();
         $this->assertSame('7.50', $product->price);
@@ -205,14 +206,14 @@ class EngagementTest extends TestCase
 
         $this->get('/admin/products/'.$product->id.'/edit')->assertOk()->assertSee('Steel cut oats');
 
-        $this->patch('/admin/products/'.$product->id, [
+        $this->patchJson('/api/admin/products/'.$product->id, [
             'name' => 'Organic steel cut oats',
             'category_id' => $category->id,
             'price' => '8.25',
             'stock' => 4,
             'is_active' => '1',
             'is_featured' => '0',
-        ])->assertRedirect('/admin/products');
+        ])->assertOk();
 
         $product->refresh();
         $this->assertSame('Organic steel cut oats', $product->name);
@@ -220,24 +221,24 @@ class EngagementTest extends TestCase
         $this->assertSame(4, $product->stock);
         $this->assertFalse($product->is_featured);
 
-        $this->delete('/admin/products/'.$product->id)->assertRedirect('/admin/products');
+        $this->deleteJson('/api/admin/products/'.$product->id)->assertOk();
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
 
-        $this->post('/admin/categories', [
+        $this->postJson('/api/admin/categories', [
             'name' => 'Frozen goods',
             'description' => 'Freezer favourites.',
-        ])->assertRedirect()->assertSessionHas('success');
+        ])->assertOk();
 
         $created = Category::where('name', 'Frozen goods')->firstOrFail();
         $this->assertSame('frozen-goods', $created->slug);
 
-        $this->patch('/admin/categories/'.$created->id, [
+        $this->patchJson('/api/admin/categories/'.$created->id, [
             'name' => 'Frozen pantry',
             'description' => 'Updated freezer section.',
-        ])->assertRedirect('/admin/categories');
+        ])->assertOk();
 
         $this->assertSame('frozen-pantry', $created->fresh()->slug);
-        $this->delete('/admin/categories/'.$created->id)->assertRedirect();
+        $this->deleteJson('/api/admin/categories/'.$created->id)->assertOk();
         $this->assertDatabaseMissing('categories', ['id' => $created->id]);
     }
 
@@ -288,7 +289,7 @@ class EngagementTest extends TestCase
             $this->get($url)->assertOk();
         }
 
-        $this->patch('/admin/reviews/'.$review->id.'/toggle')->assertRedirect();
+        $this->patchJson('/api/admin/reviews/'.$review->id.'/toggle')->assertOk();
     }
 
     public function test_non_admin_cannot_reach_admin_screens_or_mutate_settings(): void
@@ -296,7 +297,7 @@ class EngagementTest extends TestCase
         $customer = $this->customer();
 
         $this->actingAs($customer)->get('/admin/settings')->assertForbidden();
-        $this->actingAs($customer)->patch('/admin/settings', ['name' => 'Hijacked'])->assertForbidden();
+        $this->actingAs($customer)->patchJson('/api/admin/settings', ['name' => 'Hijacked'])->assertForbidden();
         $this->actingAs($customer)->get('/admin/products/create')->assertForbidden();
     }
 }

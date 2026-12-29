@@ -23,7 +23,7 @@
             @if($categories->isEmpty())
                 <div class="admin-empty">
                     @include('components.empty-state', [
-                        'icon' => 'tag',
+                        'icon' => 'categories',
                         'title' => 'No categories yet',
                         'text' => 'Add the first aisle using the form beside this list.',
                     ])
@@ -51,7 +51,7 @@
                                     <td>
                                         <div class="table-actions">
                                             <a class="icon-link" href="{{ route('admin.categories.edit', $category) }}" aria-label="Edit {{ $category->name }}">@include('components.icon', ['name' => 'edit', 'size' => 16])</a>
-                                            <form method="post" action="{{ route('api.admin.categories.destroy', $category) }}" onsubmit="return confirm('Remove {{ $category->name }}? Its products will become uncategorised.')">
+                                            <form method="post" action="{{ route('api.admin.categories.destroy', $category) }}" onsubmit="return false" data-confirm-key="deleteCategory" data-confirm-name="{{ $category->name }}">
                                                 @csrf
                                                 @method('delete')
                                                 <button class="icon-link icon-link-danger" type="submit" aria-label="Delete {{ $category->name }}">@include('components.icon', ['name' => 'trash', 'size' => 16])</button>
@@ -86,6 +86,7 @@
                     <textarea class="textarea" id="description" name="description" rows="3" maxlength="500" placeholder="A short line shown on the category page.">{{ old('description') }}</textarea>
                     @error('description')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
+                @include('components.catalog-editor', ['entity' => null, 'type' => 'category'])
                 <button class="button button-primary button-block" type="submit">Add category</button>
             </form>
         </aside>

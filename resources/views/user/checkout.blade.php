@@ -141,7 +141,7 @@
                         @foreach($cartItems as $item)
                             <li>
                                 <span class="checkout-item-qty">{{ $item->quantity }}×</span>
-                                <span class="checkout-item-name">{{ $item->product->name }}</span>
+                                <span class="checkout-item-name">{{ $item->product->localizedValue('name', app()->getLocale()) }}</span>
                                 <span class="checkout-item-price">{{ number_format($item->product->priceInCents() * $item->quantity / 100, 2) }}</span>
                             </li>
                         @endforeach

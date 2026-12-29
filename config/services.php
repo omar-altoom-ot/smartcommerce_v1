@@ -6,14 +6,13 @@ return [
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],
-    'gemini' => [
-        'key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL') ?: 'gemini-2.5-flash',
-        'connect_timeout' => (int) env('GEMINI_CONNECT_TIMEOUT', 5),
-        'timeout' => (int) env('GEMINI_TIMEOUT', 15),
-        'max_catalog' => (int) env('GEMINI_MAX_CATALOG', 100),
-        'max_results' => (int) env('GEMINI_MAX_RESULTS', 100),
-        'rate_limit_per_minute' => (int) env('GEMINI_RATE_LIMIT_PER_MINUTE', 10),
+    'openrouter' => [
+        'key' => env('OPENROUTER_API_KEY'),
+        'model' => 'openrouter/free',
+        'connect_timeout' => (int) env('OPENROUTER_CONNECT_TIMEOUT', 5),
+        'timeout' => (int) env('OPENROUTER_TIMEOUT', 90),
+        // Candidate payload size after searching the entire available catalog.
+        'max_catalog' => (int) env('OPENROUTER_MAX_CATALOG', 100),
     ],
 
     /*

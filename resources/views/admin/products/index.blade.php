@@ -81,7 +81,7 @@
                                 <td>{{ $product->category?->name ?? '—' }}</td>
                                 <td>{{ number_format((float) $product->price, 2) }} {{ $store['currency'] }}</td>
                                 <td>
-                                    <span class="stock-count {{ $product->stock < 1 ? 'is-out' : ($product->stock <= 5 ? 'is-low' : '') }}">{{ $product->stock }}</span>
+                                    <span class="stock-count {{ $product->stock < 1 ? 'is-out' : ($product->stock <= 5 ? 'is-low' : '') }}">{{ $product->stock < 1 ? 'Out of stock' : $product->stock }}</span>
                                 </td>
                                 <td>
                                     @if($product->reviewCount() > 0)
@@ -94,7 +94,7 @@
                                 <td>
                                     <div class="table-actions">
                                         <a class="icon-link" href="{{ route('admin.products.edit', $product) }}" aria-label="Edit {{ $product->name }}">@include('components.icon', ['name' => 'edit', 'size' => 16])</a>
-                                        <form method="post" action="{{ route('api.admin.products.destroy', $product) }}" onsubmit="return confirm('Delete {{ $product->name }}? This cannot be undone.')">
+                                        <form method="post" action="{{ route('api.admin.products.destroy', $product) }}" onsubmit="return false" data-confirm-key="deleteProduct" data-confirm-name="{{ $product->name }}">
                                             @csrf
                                             @method('delete')
                                             <button class="icon-link icon-link-danger" type="submit" aria-label="Delete {{ $product->name }}">@include('components.icon', ['name' => 'trash', 'size' => 16])</button>

@@ -1,5 +1,7 @@
 @extends('layouts.user')
 
+@section('body-class', 'account-page')
+
 @section('title', 'Your wishlist')
 @section('meta_description', 'Products you have saved for later at SmartCommerce.')
 
@@ -39,8 +41,8 @@
                                     <img src="{{ $product->imageUrl() }}" alt="" loading="lazy" width="280" height="220">
                                 </a>
                                 <div class="wishlist-body">
-                                    <span class="product-category">{{ $product->category?->name ?? 'The market' }}</span>
-                                    <h2><a href="{{ route('product', $product->id) }}">{{ $product->name }}</a></h2>
+                                    <span class="product-category">{{ $product->category?->localizedValue('name', app()->getLocale()) ?? 'The market' }}</span>
+                                    <h2><a href="{{ route('product', $product->id) }}">{{ $product->localizedValue('name', app()->getLocale()) }}</a></h2>
                                     <div class="wishlist-meta">
                                         <strong>{{ number_format((float) $product->price, 2) }} {{ $store['currency'] }}</strong>
                                         <span class="{{ $product->stock > 0 ? 'stock-inline' : 'stock-inline is-out' }}">{{ $product->stock > 0 ? 'In stock' : 'Sold out' }}</span>
@@ -54,10 +56,10 @@
                                                 <button class="button button-primary button-sm" type="submit" @disabled($product->stock < 1)>Add to basket</button>
                                             </form>
                                         @endcan
-                                        <form method="post" action="{{ route('wishlist.destroy', $item->id) }}">
+                                        <form method="post" action="{{ route('wishlist.destroy', $item->id) }}" onsubmit="return false" data-confirm-key="removeWishlistItem">
                                             @csrf
                                             @method('delete')
-                                            <button class="button button-ghost button-sm" type="submit">Remove</button>
+                                            <button class="icon-button remove-item" type="submit" aria-label="Remove item" title="Remove item">@include('components.icon', ['name' => 'trash', 'size' => 19])</button>
                                         </form>
                                     </div>
                                 </div>

@@ -51,8 +51,8 @@ class AdminProductImageTest extends TestCase
         $product = $this->product(['image_url' => '/uploads/products/existing.jpg']);
 
         $this->actingAs($this->admin())
-            ->patch('/admin/products/'.$product->id, $this->payload($product, ['stock' => 9]))
-            ->assertRedirect('/admin/products');
+            ->patchJson('/api/admin/products/'.$product->id, $this->payload($product, ['stock' => 9]))
+            ->assertOk();
 
         $product->refresh();
         $this->assertSame(9, $product->stock);
@@ -65,13 +65,13 @@ class AdminProductImageTest extends TestCase
         $admin = $this->admin();
         $this->actingAs($admin);
 
-        $this->patch('/admin/products/'.$product->id, $this->payload($product, [
+        $this->patchJson('/api/admin/products/'.$product->id, $this->payload($product, [
             'image_url' => 'https://example.test/new.jpg',
-        ]))->assertRedirect('/admin/products');
+        ]))->assertOk();
         $this->assertSame('https://example.test/new.jpg', $product->fresh()->image_url);
 
-        $this->patch('/admin/products/'.$product->id, $this->payload($product))
-            ->assertRedirect('/admin/products');
+        $this->patchJson('/api/admin/products/'.$product->id, $this->payload($product))
+            ->assertOk();
         $this->assertNull($product->fresh()->image_url);
     }
 
@@ -80,8 +80,8 @@ class AdminProductImageTest extends TestCase
         $product = $this->product(['image_url' => '/uploads/products/remove-me.jpg']);
 
         $this->actingAs($this->admin())
-            ->patch('/admin/products/'.$product->id, $this->payload($product, ['remove_image' => '1']))
-            ->assertRedirect('/admin/products');
+            ->patchJson('/api/admin/products/'.$product->id, $this->payload($product, ['remove_image' => '1']))
+            ->assertOk();
 
         $this->assertNull($product->fresh()->image_url);
     }

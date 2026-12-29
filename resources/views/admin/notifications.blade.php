@@ -3,106 +3,93 @@
 @section('title', 'Activity')
 
 @section('content')
-    <div class="admin-page-head">
-        <div>
-            <span class="eyebrow">Engagement</span>
+    <div class="admin-activity">
+        <header class="admin-activity-heading">
             <h1>Activity</h1>
-            <p>Everything that may need a human decision, gathered in one place.</p>
-        </div>
-        <span class="badge">{{ $newOrders->count() + $pendingReviews->count() + $unreadMessages->count() }} open items</span>
-    </div>
+        </header>
 
-    <div class="activity-grid">
-        <section class="admin-card" aria-labelledby="activity-orders-title">
-            <div class="admin-card-head">
-                <div>
-                    <h2 id="activity-orders-title">New orders</h2>
-                    <p>Awaiting confirmation.</p>
-                </div>
-                <a class="text-link" href="{{ route('admin.orders', ['status' => 'new']) }}">All new</a>
+        <section class="admin-activity-queue" aria-labelledby="activity-orders-title">
+            <header class="admin-activity-queue-head">
+                <h2 id="activity-orders-title">New orders</h2>
+                <p>Awaiting confirmation</p>
+                <a class="text-link" href="{{ route('admin.orders', ['status' => 'new']) }}">View orders</a>
+            </header>
+            <div class="admin-activity-items">
+                @forelse($newOrders as $order)
+                    <a class="activity-row" href="{{ route('admin.orders.show', $order) }}">
+                        <div>
+                            <strong dir="auto">{{ $order->order_number }}</strong>
+                            <span dir="auto">{{ $order->user?->name ?? $order->first_name.' '.$order->last_name }} · {{ number_format((float) $order->total, 2) }} {{ $order->currency }}</span>
+                        </div>
+                        <time>{{ $order->created_at->diffForHumans() }}</time>
+                    </a>
+                @empty
+                    <p class="admin-activity-empty">No unconfirmed orders.</p>
+                @endforelse
             </div>
-
-            @forelse($newOrders as $order)
-                <a class="activity-row" href="{{ route('admin.orders.show', $order) }}">
-                    <span class="attention-icon">@include('components.icon', ['name' => 'receipt', 'size' => 17])</span>
-                    <div>
-                        <strong>{{ $order->order_number }}</strong>
-                        <span>{{ $order->user?->name ?? $order->first_name.' '.$order->last_name }} · {{ number_format((float) $order->total, 2) }} {{ $order->currency }}</span>
-                    </div>
-                    <time>{{ $order->created_at->diffForHumans() }}</time>
-                </a>
-            @empty
-                <p class="muted">No unconfirmed orders.</p>
-            @endforelse
         </section>
 
-        <section class="admin-card" aria-labelledby="activity-reviews-title">
-            <div class="admin-card-head">
-                <div>
-                    <h2 id="activity-reviews-title">Review queue</h2>
-                    <p>Waiting for moderation.</p>
-                </div>
-                <a class="text-link" href="{{ route('admin.reviews', ['status' => 'pending']) }}">All pending</a>
+        <section class="admin-activity-queue" aria-labelledby="activity-reviews-title">
+            <header class="admin-activity-queue-head">
+                <h2 id="activity-reviews-title">Reviews</h2>
+                <p>Awaiting moderation</p>
+                <a class="text-link" href="{{ route('admin.reviews', ['status' => 'pending']) }}">View reviews</a>
+            </header>
+            <div class="admin-activity-items">
+                @forelse($pendingReviews as $review)
+                    <a class="activity-row" href="{{ route('admin.reviews', ['status' => 'pending']) }}">
+                        <div>
+                            <strong dir="auto">{{ $review->product?->name ?? 'Deleted product' }}</strong>
+                            <span dir="auto">{{ $review->user?->name ?? 'Unknown customer' }} · {{ $review->rating }}/5</span>
+                        </div>
+                        <time>{{ $review->created_at->diffForHumans() }}</time>
+                    </a>
+                @empty
+                    <p class="admin-activity-empty">No reviews to moderate.</p>
+                @endforelse
             </div>
-
-            @forelse($pendingReviews as $review)
-                <a class="activity-row" href="{{ route('admin.reviews', ['status' => 'pending']) }}">
-                    <span class="attention-icon">@include('components.icon', ['name' => 'star', 'size' => 17])</span>
-                    <div>
-                        <strong>{{ $review->product?->name ?? 'Deleted product' }}</strong>
-                        <span>{{ $review->user?->name ?? 'Unknown customer' }} · {{ $review->rating }}/5</span>
-                    </div>
-                    <time>{{ $review->created_at->diffForHumans() }}</time>
-                </a>
-            @empty
-                <p class="muted">The moderation queue is clear.</p>
-            @endforelse
         </section>
 
-        <section class="admin-card" aria-labelledby="activity-messages-title">
-            <div class="admin-card-head">
-                <div>
-                    <h2 id="activity-messages-title">Unread messages</h2>
-                    <p>From the storefront contact form.</p>
-                </div>
+        <section class="admin-activity-queue" aria-labelledby="activity-messages-title">
+            <header class="admin-activity-queue-head">
+                <h2 id="activity-messages-title">Unread messages</h2>
+                <p>Storefront contact form</p>
                 <a class="text-link" href="{{ route('admin.messages', ['status' => 'unread']) }}">Open inbox</a>
+            </header>
+            <div class="admin-activity-items">
+                @forelse($unreadMessages as $message)
+                    <a class="activity-row" href="{{ route('admin.messages', ['status' => 'unread']) }}">
+                        <div>
+                            <strong dir="auto">{{ $message->subject ?: 'No subject' }}</strong>
+                            <span dir="auto">{{ $message->name }} · {{ \Illuminate\Support\Str::limit($message->message, 60) }}</span>
+                        </div>
+                        <time>{{ $message->created_at->diffForHumans() }}</time>
+                    </a>
+                @empty
+                    <p class="admin-activity-empty">No unread messages.</p>
+                @endforelse
             </div>
-
-            @forelse($unreadMessages as $message)
-                <a class="activity-row" href="{{ route('admin.messages', ['status' => 'unread']) }}">
-                    <span class="attention-icon">@include('components.icon', ['name' => 'message', 'size' => 17])</span>
-                    <div>
-                        <strong>{{ $message->subject ?: 'No subject' }}</strong>
-                        <span>{{ $message->name }} · {{ \Illuminate\Support\Str::limit($message->message, 60) }}</span>
-                    </div>
-                    <time>{{ $message->created_at->diffForHumans() }}</time>
-                </a>
-            @empty
-                <p class="muted">No unread messages.</p>
-            @endforelse
         </section>
 
-        <section class="admin-card" aria-labelledby="activity-stock-title">
-            <div class="admin-card-head">
-                <div>
-                    <h2 id="activity-stock-title">Low stock</h2>
-                    <p>Five units or fewer.</p>
-                </div>
+        <section class="admin-activity-queue" aria-labelledby="activity-stock-title">
+            <header class="admin-activity-queue-head">
+                <h2 id="activity-stock-title">Low stock</h2>
+                <p>Five units or fewer</p>
                 <a class="text-link" href="{{ route('admin.products', ['status' => 'low']) }}">Manage stock</a>
+            </header>
+            <div class="admin-activity-items">
+                @forelse($lowStock as $product)
+                    <a class="activity-row" href="{{ route('admin.products.edit', $product) }}">
+                        <div>
+                            <strong dir="auto">{{ $product->name }}</strong>
+                            <span dir="auto">{{ $product->category?->name ?? 'Uncategorised' }} · {{ number_format((float) $product->price, 2) }} {{ $store['currency'] }}</span>
+                        </div>
+                        <span class="stock-count {{ $product->stock < 1 ? 'is-out' : 'is-low' }}">{{ $product->stock < 1 ? 'Out of stock' : $product->stock . ' left' }}</span>
+                    </a>
+                @empty
+                    <p class="admin-activity-empty">No products are low on stock.</p>
+                @endforelse
             </div>
-
-            @forelse($lowStock as $product)
-                <a class="activity-row" href="{{ route('admin.products.edit', $product) }}">
-                    <span class="attention-icon attention-warn">@include('components.icon', ['name' => 'box', 'size' => 17])</span>
-                    <div>
-                        <strong>{{ $product->name }}</strong>
-                        <span>{{ $product->category?->name ?? 'Uncategorised' }} · {{ number_format((float) $product->price, 2) }} {{ $store['currency'] }}</span>
-                    </div>
-                    <span class="stock-count {{ $product->stock < 1 ? 'is-out' : 'is-low' }}">{{ $product->stock }} left</span>
-                </a>
-            @empty
-                <p class="muted">All active products are comfortably in stock.</p>
-            @endforelse
         </section>
     </div>
 @endsection

@@ -1,5 +1,7 @@
 @extends($role === 'admin' ? 'layouts.admin' : 'layouts.user')
 
+@section('body-class', $role === 'admin' ? '' : 'account-page')
+
 @section('title', 'Profile')
 
 @section('content')
@@ -32,8 +34,6 @@
                 <h1>Profile &amp; security</h1>
                 <p>Keep your contact details current so orders and updates reach you.</p>
             </header>
-
-            @include('components.account-nav')
 
             <div class="account-panel-wrap">
                 @include('shared.profile-forms')

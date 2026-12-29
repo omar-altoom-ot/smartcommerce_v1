@@ -36,6 +36,7 @@
                     <textarea class="textarea" id="description" name="description" rows="4" maxlength="500">{{ old('description', $category->description) }}</textarea>
                     @error('description')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
+                @include('components.catalog-editor', ['entity' => $category, 'type' => 'category'])
 
                 <div class="form-actions">
                     <button class="button button-primary" type="submit">Save changes</button>
@@ -56,7 +57,7 @@
             <div class="admin-danger-zone">
                 <strong>Remove category</strong>
                 <p>Products are kept, but become uncategorised.</p>
-                <form method="post" action="{{ route('api.admin.categories.destroy', $category) }}" onsubmit="return confirm('Remove {{ $category->name }}? Its products will become uncategorised.')">
+                <form method="post" action="{{ route('api.admin.categories.destroy', $category) }}" onsubmit="return false" data-confirm-key="deleteCategory" data-confirm-name="{{ $category->name }}">
                     @csrf
                     @method('delete')
                     <button class="button button-danger button-sm button-block" type="submit">Delete category</button>

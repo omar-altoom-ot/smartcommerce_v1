@@ -15,13 +15,14 @@ class ProductController extends Controller
         $request->validate([
             'search' => ['nullable', 'string', 'max:180'],
             'category' => ['nullable', 'integer', 'exists:categories,id'],
+            'subcategory' => ['nullable', 'string', 'max:100'],
             'max_price' => ['nullable', 'numeric', 'min:0'],
             'min_price' => ['nullable', 'numeric', 'min:0'],
             'sort' => ['nullable', 'in:latest,price_asc,price_desc,name,popular'],
             'in_stock' => ['nullable', 'boolean'],
         ]);
 
-        $products = Product::with('category')
+        $products = Product::with(['category.translations', 'translations'])
             ->withAvg(['reviews as approved_reviews_avg_rating' => fn ($q) => $q->where('is_approved', true)], 'rating')
             ->withCount(['reviews as approved_reviews_count' => fn ($q) => $q->where('is_approved', true)])
             ->where('is_active', true);
@@ -30,11 +31,17 @@ class ProductController extends Controller
             $search = $request->string('search')->toString();
             $products->where(function ($query) use ($search) {
                 $query->where('name', 'like', '%'.$search.'%')
-                    ->orWhere('detail', 'like', '%'.$search.'%');
+                    ->orWhereIn('name', \App\Support\CatalogText::searchTerms($search))
+                    ->orWhere('detail', 'like', '%'.$search.'%')
+                    ->orWhereHas('translations', fn ($q) => $q->where('name', 'like', '%'.$search.'%')->orWhere('detail', 'like', '%'.$search.'%'))
+                    ->orWhereHas('category.translations', fn ($q) => $q->where('name', 'like', '%'.$search.'%'));
             });
         }
         if ($request->filled('category')) {
             $products->where('category_id', $request->integer('category'));
+        }
+        if ($request->filled('subcategory')) {
+            $products->where('subcategory_slug', $request->string('subcategory')->toString());
         }
         if ($request->filled('max_price')) {
             $products->where('price', '<=', $request->input('max_price'));
@@ -42,9 +49,7 @@ class ProductController extends Controller
         if ($request->filled('min_price')) {
             $products->where('price', '>=', $request->input('min_price'));
         }
-        if ($request->boolean('in_stock')) {
-            $products->where('stock', '>', 0);
-        }
+
 
         match ($request->input('sort', 'latest')) {
             'price_asc' => $products->orderBy('price')->orderBy('id'),

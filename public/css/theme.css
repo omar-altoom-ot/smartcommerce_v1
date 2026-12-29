@@ -1470,6 +1470,7 @@ a.page-number:hover {
     align-items: center;
     gap: 4px;
     flex: 0 0 auto;
+    margin-inline-start: auto;
 }
 
 .wishlist-link,
@@ -1884,7 +1885,7 @@ html[dir="rtl"] .footer-bottom {
 }
 
 .header-signin {
-    margin-left: 4px;
+    margin-inline-start: 4px;
 }
 
 .mobile-menu-button {
@@ -2439,7 +2440,7 @@ html[dir="rtl"] .footer-bottom {
 .product-media {
     position: relative;
     overflow: hidden;
-    aspect-ratio: 1 / 0.82;
+    aspect-ratio: 1;
     background: var(--surface-muted);
 }
 
@@ -2535,6 +2536,11 @@ html[dir="rtl"] .footer-bottom {
 }
 
 .product-title {
+    min-height: 2.6em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
     font-family: var(--font-body);
     font-size: 0.96rem;
     font-weight: 600;
@@ -5094,6 +5100,54 @@ html[dir="rtl"] .footer-bottom {
         var(--paper);
 }
 
+.auth-compact .auth-shell,
+.auth-compact .auth-form-side {
+    min-height: 100dvh;
+}
+
+.auth-compact .auth-panel,
+.auth-compact .auth-form-side {
+    padding-block: clamp(16px, 3vh, 40px);
+}
+
+.auth-compact .auth-panel-copy { margin-top: clamp(16px, 4vh, 48px); }
+.auth-compact .auth-panel-copy h1 { font-size: clamp(1.8rem, min(3.2vw, 5vh), 3rem); }
+.auth-compact .auth-benefits { gap: 5px; margin-top: 14px; }
+.auth-compact .auth-illustration {
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
+    max-height: 36vh;
+    object-fit: contain;
+    margin-block: auto;
+    padding-top: 8px;
+}
+.auth-compact .auth-back { padding-top: 8px; }
+.auth-compact .auth-card-head { margin-bottom: 14px; }
+.auth-compact .auth-card-head h1 { margin-bottom: 4px; }
+.auth-compact .form-stack { gap: clamp(10px, 1.7vh, 18px); }
+.auth-compact .form-field { gap: 4px; }
+.auth-compact .auth-divider { margin-block: 12px 8px; }
+.auth-compact .auth-footnote { margin-top: 14px; }
+
+@media (min-width: 540px) {
+    .auth-compact .registration-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+    .registration-form > .form-grid { display: contents; }
+    .registration-form > :is(.button, .form-legal) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 539px) {
+    .auth-compact .auth-card { padding: 0; }
+    .auth-compact .auth-form-side { padding-block: 12px; }
+    .auth-compact .registration-form,
+    .auth-compact .registration-form .form-grid { gap: 8px; }
+    .auth-compact .registration-form .input { min-height: 44px; height: 44px; }
+}
+
 .auth-shell {
     display: grid;
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
@@ -5753,6 +5807,10 @@ html[dir="rtl"] .footer-bottom {
 
 .admin-dashboard-grid-wide {
     grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.45fr);
+}
+
+.admin-dashboard-grid-full {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .chart-card {
@@ -6626,7 +6684,17 @@ html[dir="rtl"] .footer-bottom {
 }
 
 .support-title { margin-bottom: 20px; font-size: clamp(1.85rem, 4vw, 2.65rem); }
-.support-customer { max-width: 850px; }
+.support-customer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 850px;
+    min-height: max(0px, calc(100svh - var(--header-height) - 3.5rem));
+    padding-block: clamp(1rem, 2.5vh, 1.5rem);
+}
+.support-customer > .support-title { margin-bottom: 0.75rem; text-align: center; }
+.support-customer > .support-panel { width: 100%; margin-block-start: 0; padding: 0; }
+.support-customer .support-log { height: clamp(10rem, calc(100svh - 26rem), 23rem); }
 
 .support-panel { min-width: 0; overflow: hidden; }
 .support-layout > .support-panel { border: 0; border-radius: 0; box-shadow: none; }
@@ -7136,7 +7204,7 @@ html[dir="rtl"] .footer-bottom {
     }
 
     .header-actions {
-        margin-left: auto;
+        margin-inline-start: auto;
         gap: 0;
     }
 
@@ -7455,3 +7523,191 @@ html[dir="rtl"] .footer-bottom {
         background: #fff;
     }
 }
+
+/* Admin activity queues */
+.admin-activity {
+    max-width: 76rem;
+}
+
+.admin-activity-heading {
+    padding-block: .25rem 1.4rem;
+    border-bottom: 2px solid var(--ink);
+}
+
+.admin-activity-heading h1 {
+    margin: 0;
+    font: 700 clamp(1.85rem, 3vw, 2.5rem)/1.1 var(--font-body);
+    letter-spacing: -.04em;
+}
+
+.admin-activity-queue {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr);
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--line-strong);
+}
+
+.admin-activity-queue-head h2 {
+    margin: 0;
+    font: 700 1.06rem/1.35 var(--font-body);
+}
+
+.admin-activity-queue-head p {
+    margin: .25rem 0 .6rem;
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+.admin-activity-queue-head .text-link {
+    font-size: .875rem;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.admin-activity-items {
+    min-width: 0;
+}
+
+.admin-activity-items .activity-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .75rem;
+    padding: .85rem 1rem;
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.admin-activity-items .activity-row:hover {
+    background: var(--surface-muted);
+}
+
+.admin-activity-items .activity-row :is(strong, div > span) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.admin-activity-items .activity-row :is(time, .stock-count) {
+    align-self: center;
+    text-align: end;
+}
+
+.admin-activity-items .activity-row .stock-count {
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-activity-empty {
+    margin: 0;
+    padding: .85rem 1rem;
+    background: var(--surface-muted);
+    color: var(--muted);
+}
+
+.admin-activity :is(.text-link, .activity-row):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+@media (max-width: 660px) {
+    .admin-activity-queue {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .85rem;
+        padding-block: 1.2rem;
+    }
+}
+
+
+/* Keep admin status labels legible against quiet, neutral surfaces. */
+.admin-body .stock-count,
+.admin-body .stock-count:is(.is-low, .is-out) {
+    min-width: 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-body .stock-count.is-out {
+    color: var(--ink);
+}
+
+.admin-body .status-badge:is(.status-positive, .status-negative) {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--ink);
+}
+
+.admin-body .alert:is(.alert-success, .alert-error) {
+    border-color: var(--line-strong);
+    border-inline-start-width: 3px;
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.admin-body .alert-success {
+    border-inline-start-color: #758779;
+}
+
+.admin-body .alert-error {
+    border-inline-start-color: #a0786c;
+}
+
+.header-search { max-width: 10rem; min-width: 0; }
+.header-actions a.icon-link { flex-direction: column; height: auto; min-height: 42px; width: auto; min-width: 36px; gap: 1px; }
+.header-actions a.icon-link small { font-size: .65rem; line-height: 1.15; }
+.result-item[hidden] { display: none; }
+@media(max-width:520px) { .header-inner { flex-wrap: wrap; } .header-actions { margin-inline-start: auto; } }
+
+.result-alternative {
+    display: grid;
+    gap: .4rem;
+    padding: .85rem clamp(1rem, 2vw, 1.5rem);
+    border-block-end: 1px solid var(--line);
+}
+
+.result-alternative .input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+}
+
+.results-submit strong > span {
+    color: inherit;
+}
+
+@media (max-width: 420px) {
+    .result-item {
+        display: grid;
+        grid-template-columns: auto 44px minmax(0, 1fr);
+        gap: .6rem;
+        padding-inline: 1rem;
+    }
+
+    .result-item img {
+        width: 44px;
+        height: 44px;
+    }
+
+    .result-item-body {
+        overflow-wrap: anywhere;
+    }
+
+    .result-qty {
+        grid-column: 3;
+        width: 5rem;
+    }
+
+    .header-actions {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* Shared, semantic icon set. Mirror navigation directions only in RTL. */
+.icon { display: inline-block; flex-shrink: 0; vertical-align: middle; pointer-events: none; }
+[dir="rtl"] .icon.icon--directional { transform: scaleX(-1); }
+.serving-counter button { display: inline-flex; align-items: center; justify-content: center; }
+.sc-dialog-icon, .sc-delete-toast > .icon { display: inline-flex; align-items: center; justify-content: center; }
